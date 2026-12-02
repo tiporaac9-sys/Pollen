@@ -1,4 +1,6 @@
-# Topic to Test
+# Pollen
+
+**Turn dense pages into sweet results**
 
 Turn PDF study material into quizzes, flashcards, notes, or step-by-step lessons. Choose how you want to study, add an optional focus note, and let your selected AI provider generate the material.
 
@@ -8,7 +10,7 @@ The Windows app includes a monochrome interface, ASCII-art icons, flexible quiz 
 
 1. Download the file ending in **-Setup.exe** from [GitHub Releases](https://github.com/tiporaac9-sys/pdf-to-quiz/releases), or use the latest installer in the local `release` folder.
 2. Run the installer and follow the prompts. It creates desktop and Start menu shortcuts.
-3. Open **Topic to Test**, then select **AI settings**.
+3. Open **Pollen**, then select **AI settings**.
 4. Choose NVIDIA NIM, OpenAI, OpenCode, or OpenRouter. Enter your API key and model ID. Check **Remember on this PC** to save them with Windows encryption.
 5. Drop a PDF into the app and choose **Quiz**, **Memorize**, **Notes**, or **Step-by-step lesson**.
 

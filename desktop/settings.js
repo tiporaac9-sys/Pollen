@@ -18,7 +18,7 @@ function updateProvider() {
   $('remember').disabled = !state.encryptionAvailable;
   $('key-hint').textContent = provider.hasKey ? 'Your key is already set. Paste a new one here only to replace it.' : 'Your key stays on this PC and goes only to your selected provider.';
   $('provider-note').textContent = notes[provider.id];
-  $('model-hint').textContent = provider.id === 'openrouter' ? 'openrouter/free uses available free models. You can also pick models in the quiz settings.' : provider.id === 'opencode' ? 'Enter a model ID available in your OpenCode Console account.' : 'The default is filled in. Change it if your account uses another model.';
+  $('model-hint').textContent = provider.id === 'openrouter' ? 'openrouter/free uses available free models. Enter a different OpenRouter model ID here to change it for all study modes.' : provider.id === 'opencode' ? 'Enter a model ID available in your OpenCode Console account.' : 'The default is filled in. Change it if your account uses another model.';
   $('forget').disabled = !provider.hasKey;
   $('status').textContent = !state.encryptionAvailable ? 'Windows encryption is unavailable. You can use a key for this session only.' : '';
 }

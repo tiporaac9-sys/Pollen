@@ -6,7 +6,7 @@ const { randomBytes, timingSafeEqual } = require('node:crypto');
 const { validatePhoneAccess, startPhoneSharing } = require('./phone.cjs');
 
 const DEFAULT_MODEL = 'gpt-6.1-terra';
-const APP_BUILD = '2026-12-02-study-modes-v12';
+const APP_BUILD = '2026-12-02-study-modes-v13';
 const NVIDIA_MODEL = 'nvidia/nemotron-3.5-super-vl-120b-a12b';
 const PROVIDERS = {
   openai: { name: 'OpenAI', model: DEFAULT_MODEL, endpoint: 'https://api.openai.com/v1/responses', keyEnv: 'OPENAI_API_KEY', modelEnv: 'OPENAI_MODEL' },
@@ -367,7 +367,7 @@ function createQuizServer({ apiKey = '', provider = 'openai', model = PROVIDERS[
         const asset = await fs.readFile(path.join(__dirname, pathname.slice(1)));
         res.writeHead(200, { 'Content-Type': pathname.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8' }); return res.end(asset);
       }
-      if (req.method === 'GET' && ['/assets/app-and-lesson.png', '/assets/quiz.png', '/assets/memorize.png', '/assets/notes.png'].includes(pathname)) {
+      if (req.method === 'GET' && ['/assets/app-and-lesson.png', '/assets/quiz.png', '/assets/memorize.png', '/assets/notes.png', '/assets/pdf.png'].includes(pathname)) {
         const asset = await fs.readFile(path.join(__dirname, pathname.slice(1)));
         res.writeHead(200, { 'Content-Type': 'image/png' }); return res.end(asset);
       }

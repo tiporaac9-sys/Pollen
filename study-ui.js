@@ -81,7 +81,6 @@ async function startSelectedStudy() {
     if (!session.ready) throw Error(window.quizDesktop ? 'Open [=] AI settings to add your provider key, then try again.' : 'Restart your phone launcher and enter your provider key.');
     if (!session.studyModes) throw Error('Restart the app or phone server to enable the new study modes.');
     const request = { text, mode, requestNote, ...(mode === 'flashcards' ? { count } : {}) };
-    if (session.provider === 'openrouter') request.model = $('openrouter-model').value || session.model;
     const generated = await fetch('/api/study', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Quiz-Token': session.token }, body: JSON.stringify(request), signal });
     if (!generated.ok) { const failure = await generated.json(); throw Error(failure.error || 'The study material could not be generated.'); }
     const result = await readAIStream(generated, text => { $('loading-message').textContent = text; });

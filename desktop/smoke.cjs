@@ -47,6 +47,9 @@ app.whenReady().then(async () => {
   assert.equal(Menu.getApplicationMenu(), null, 'The native File/Edit/View/Help bar is removed');
   assert.equal(initialMain.isMenuBarVisible(), false);
   assert.equal(await initialMain.webContents.executeJavaScript("document.getElementById('page-layout').hidden"), true);
+  assert.equal(app.getPath('userData'), profile, 'Rebranding preserves an explicitly supplied profile');
+  assert.equal(await initialMain.webContents.executeJavaScript("document.title === 'Pollen' && document.querySelector('.brand').textContent === 'Pollen' && document.querySelector('#drop p').textContent === 'Turn dense pages into sweet results'"), true, 'The app uses the Pollen name and slogan');
+  await until(() => initialMain.webContents.executeJavaScript("document.querySelector('.file-icon').naturalWidth > 0"), 'new PDF artwork');
   await savePreview(initialMain, 'home-preview');
   await initialMain.webContents.executeJavaScript('window.quizDesktop.openSettings()');
   const settings = await until(() => BrowserWindow.getAllWindows().find(window => window.webContents.getURL().endsWith('/settings.html')), 'settings window');
@@ -83,6 +86,9 @@ app.whenReady().then(async () => {
   await main.webContents.executeJavaScript("selectStudyMode('quiz');document.getElementById('start-study').click()");
   assert.equal(await main.webContents.executeJavaScript('document.body.dataset.view'), 'configure');
   assert.equal(await main.webContents.executeJavaScript("(()=>{const input=document.getElementById('enable-truefalse');input.checked=false;input.dispatchEvent(new Event('change'));const marker=getComputedStyle(input,'::before');return marker.whiteSpace==='pre'&&parseFloat(marker.height)<=24})()"), true, 'An unchecked ASCII marker stays on one line');
+  assert.equal(await main.webContents.executeJavaScript("document.getElementById('openrouter-settings') === null && document.getElementById('openrouter-model') === null"), true, 'The duplicate model picker is removed from quiz setup');
+  assert.equal(await main.webContents.executeJavaScript("(()=>{const selected=document.querySelector('.type.active'),unselected=document.getElementById('enable-truefalse').closest('.type');return getComputedStyle(selected).backgroundColor==='rgb(23, 23, 23)'&&getComputedStyle(selected).color==='rgb(255, 255, 255)'&&getComputedStyle(selected.querySelector('input[type=checkbox]')).color==='rgb(255, 255, 255)'&&getComputedStyle(unselected).backgroundColor!==getComputedStyle(selected).backgroundColor})()"), true, 'Selected question types have dark cards and white text with distinct unselected cards');
+  await savePreview(main, 'quiz-setup-preview');
   assert.equal(await main.webContents.executeJavaScript("['home-button','change-study-mode'].every(id=>{const button=document.getElementById(id),style=getComputedStyle(button);return button.getBoundingClientRect().height>=44&&style.borderTopStyle==='solid'&&parseFloat(style.borderTopWidth)>=1})"), true, 'New PDF and Study mode are prominent touch-sized buttons');
   await main.webContents.executeJavaScript('window.confirm = () => true; void 0');
   await main.webContents.executeJavaScript("document.getElementById('try-example').click()");

@@ -1,10 +1,10 @@
 {
-  "name": "topic-to-test",
-  "productName": "Topic to Test",
-  "version": "1.1.2",
+  "name": "pollen",
+  "productName": "Pollen",
+  "version": "1.1.3",
   "private": true,
-  "description": "Turn PDF study notes into personalized AI practice quizzes.",
-  "author": "Topic to Test contributors",
+  "description": "Turn dense pages into sweet results",
+  "author": "Pollen contributors",
   "main": "desktop/main.cjs",
   "scripts": {
     "start": "electron .",
@@ -23,7 +23,7 @@
   },
   "build": {
     "appId": "app.topictotest.desktop",
-    "productName": "Topic to Test",
+    "productName": "Pollen",
     "directories": {
       "output": "release",
       "buildResources": "desktop/assets"
@@ -52,7 +52,7 @@
       "signExecutable": false
     },
     "nsis": {
-      "artifactName": "Topic-to-Test-${version}-Setup.${ext}",
+      "artifactName": "Pollen-${version}-Setup.${ext}",
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
@@ -61,7 +61,7 @@
       "deleteAppDataOnUninstall": false
     },
     "portable": {
-      "artifactName": "Topic-to-Test-${version}-Portable.${ext}"
+      "artifactName": "Pollen-${version}-Portable.${ext}"
     }
   }
 }

@@ -52,6 +52,9 @@ test('desktop server uses an available port and serves only approved bundled PDF
     assert.equal(response.status, 200);
     assert.ok(!response.headers.get('content-security-policy').includes('cdnjs'));
     assert.ok(html.includes('desktop-settings'));
+    const artwork = await fetch(base + '/assets/pdf.png');
+    assert.equal(artwork.status, 200);
+    assert.equal(artwork.headers.get('content-type'), 'image/png');
     for (const asset of ['build/pdf.mjs', 'build/pdf.worker.mjs', 'standard_fonts/LiberationSans-Regular.ttf', 'cmaps/Adobe-Japan1-UCS2.bcmap', 'wasm/openjpeg.wasm']) {
       const response = await fetch(base + '/pdfjs/' + asset); assert.equal(response.status, 200, asset); await response.arrayBuffer();
     }

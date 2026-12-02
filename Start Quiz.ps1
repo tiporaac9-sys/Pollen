@@ -12,7 +12,7 @@ if ($PSScriptRoot) { $env:QUIZ_APP_DIR = $PSScriptRoot }
 
 # The phone launcher calls this helper directly; no separate desktop CMD is needed.
 if (-not $ForgetSavedKeys -and (-not $env:QUIZ_PROVIDER -or -not $quizProviders.ContainsKey($env:QUIZ_PROVIDER))) {
-    Write-Host 'Topic to Test - phone quiz server'
+    Write-Host 'Pollen - phone quiz server'
     Write-Host ''
     Write-Host '1. NVIDIA NIM'
     Write-Host '2. OpenAI'

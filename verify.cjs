@@ -709,42 +709,21 @@ async function main() {
 
   const modelPreferences = new Map([['quiz.openrouter.model', 'test/paid']]);
   ui.localStorage = { getItem: key => modelPreferences.get(key) || null, setItem: (key, value) => modelPreferences.set(key, value) };
-  const modelOptions = [
-    { id: 'openrouter/free', name: 'Free router', free: true },
-    { id: 'test/quiz:free', name: 'Free quiz model', free: true },
-    { id: 'test/paid', name: 'Paid quiz model', free: false },
-  ];
   const modelRequests = [];
   ui.fetch = async (url, options) => {
     if (url === '/api/session') return new Response(JSON.stringify({ token: 'router-token', ready: true, provider: 'openrouter', providerName: 'OpenRouter', model: 'test/quiz:free', modelSelection: true, freshRetakes: true, fullRetakes: true, requestNotes: true }));
-    if (url === '/api/models') return new Response(JSON.stringify({ models: modelOptions }));
     assert.equal(url, '/api/generate');
     const request = JSON.parse(options.body); modelRequests.push(request);
     assert.ok(!options.headers.Authorization, 'The model selector never holds the provider key');
     return new Response(JSON.stringify({ event: 'complete', quiz: DEMO, provider: 'openrouter', model: request.model }) + '\n');
   };
-  await vm.runInContext('loadProviderSettings()', ui);
-  assert.equal(nodes.get('openrouter-settings').hidden, false);
-  assert.equal(nodes.get('openrouter-model').value, 'test/quiz:free', 'The launcher-selected model takes precedence over older browser preferences');
-  assert.ok(nodes.get('openrouter-model').children[0].label.includes('Free'));
-  assert.ok(nodes.get('openrouter-model').children[1].label.includes('Paid'));
-  assert.ok(nodes.get('model-cost-note').textContent.includes('Free model'));
-  nodes.get('openrouter-model').value = 'test/quiz:free'; nodes.get('openrouter-model').listeners.change();
-  assert.equal(modelPreferences.get('quiz.openrouter.model'), 'test/paid', 'The browser does not persist session overrides over launcher choices');
-  assert.ok(nodes.get('model-cost-note').textContent.includes('Free model'));
   await vm.runInContext('generateQuiz()', ui);
-  assert.equal(modelRequests[0].model, 'test/quiz:free', 'The selected model is sent with the quiz request');
+  assert.equal(modelRequests[0].model, 'test/quiz:free', 'The saved settings model is sent with the quiz request');
   nodes.get('edit-setup').listeners.click();
-  nodes.get('openrouter-model').value = 'test/paid'; nodes.get('openrouter-model').listeners.change();
   vm.runInContext('checkAnswers({preventDefault(){}})', ui);
   await nodes.get('retake-missed').listeners.click();
-  assert.equal(modelRequests[1].model, 'test/quiz:free', 'Retakes preserve the original quiz model even when a different model is selected for the next full quiz');
-  const previousOptions = nodes.get('openrouter-model').children;
-  ui.fetch = async () => new Response(JSON.stringify({ error: 'Model catalog temporarily unavailable.' }), { status: 502 });
-  await nodes.get('refresh-models').listeners.click();
-  assert.equal(nodes.get('openrouter-model').children, previousOptions, 'Catalog failures keep existing model choices');
-  assert.equal(nodes.get('openrouter-model').disabled, false);
-  assert.ok(nodes.get('model-status').textContent.includes('temporarily unavailable'));
+  assert.equal(modelRequests[1].model, 'test/quiz:free', 'Retakes use the original quiz model from saved settings');
+  assert.equal(modelPreferences.get('quiz.openrouter.model'), 'test/paid', 'Legacy browser preferences cannot override the saved settings model');
 
   const server = createQuizServer({ apiKey: fakeKey, fetchImpl: mockOpenAI });
   try {
@@ -753,7 +732,7 @@ async function main() {
     const page = await fetch(base); assert.equal(page.status, 200); assert.ok((await page.text()).includes('Generate my AI quiz'));
     assert.equal(page.headers.get('cache-control'), 'no-store');
     const session = await (await fetch(base + '/api/session')).json(); assert.equal(session.ready, true); assert.ok(!JSON.stringify(session).includes(fakeKey));
-    assert.equal(session.build, '2026-12-02-study-modes-v12', 'The running build can be distinguished from stale server processes');
+    assert.equal(session.build, '2026-12-02-study-modes-v13', 'The running build can be distinguished from stale server processes');
     assert.equal(session.requestNotes, true);
     assert.equal(session.fullRetakes, true);
     assert.equal(session.phoneAccess, false);

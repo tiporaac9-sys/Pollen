@@ -6,6 +6,12 @@ const { once } = require('node:events');
 const { createQuizServer, PROVIDERS } = require('../server.cjs');
 const { createSettingsStore, emptySettings, validateProfile } = require('./settings-store.cjs');
 
+// Keep the original Chromium profile and encrypted credentials across the Pollen rename.
+// A caller-supplied profile (for example the isolated UI tests) must stay untouched.
+if (path.resolve(app.getPath('userData')) === path.resolve(path.join(app.getPath('appData'), app.getName()))) {
+  app.setPath('userData', path.join(app.getPath('appData'), 'Topic to Test'));
+}
+
 const settingsURL = pathToFileURL(path.join(__dirname, 'settings.html')).href;
 const keyPages = {
   nvidia: 'https://build.nvidia.com/', openai: 'https://platform.openai.com/api-keys',
@@ -39,7 +45,7 @@ function secureWindow(window, allowedURL) {
 function openSettings() {
   if (settingsWindow && !settingsWindow.isDestroyed()) { settingsWindow.focus(); return; }
   settingsWindow = new BrowserWindow({
-    title: 'AI settings - Topic to Test', parent: mainWindow, modal: true, width: 580, height: 790,
+    title: 'AI settings - Pollen', parent: mainWindow, modal: true, width: 580, height: 790,
     minWidth: 440, minHeight: 580, show: false, autoHideMenuBar: true,
     backgroundColor: '#fafafa', icon: path.join(__dirname, 'assets/icon.ico'),
     webPreferences: { preload: path.join(__dirname, 'settings-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webviewTag: false, devTools: !app.isPackaged },
@@ -48,7 +54,7 @@ function openSettings() {
   secureWindow(settingsWindow, url => url === settingsURL);
   settingsWindow.once('ready-to-show', () => settingsWindow?.show());
   settingsWindow.on('closed', () => { settingsWindow = null; });
-  settingsWindow.loadURL(settingsURL).catch(() => dialog.showErrorBox('Settings could not open', 'Restart Topic to Test and try again.'));
+  settingsWindow.loadURL(settingsURL).catch(() => dialog.showErrorBox('Settings could not open', 'Restart Pollen and try again.'));
 }
 async function startSession(provider, profile) {
   const next = createQuizServer({ provider, ...profile, pdfDirectory: path.dirname(require.resolve('pdfjs-dist/package.json')) });
@@ -116,7 +122,7 @@ else {
     });
     try { saved = await store.load(); profiles = structuredClone(saved.providers); } catch (error) { startupError = error.message; }
     mainWindow = new BrowserWindow({
-      title: 'Topic to Test', width: 1260, height: 880, minWidth: 800, minHeight: 600,
+      title: 'Pollen', width: 1260, height: 880, minWidth: 800, minHeight: 600,
       show: false, backgroundColor: '#fafafa', icon: path.join(__dirname, 'assets/icon.ico'),
       webPreferences: { preload: path.join(__dirname, 'quiz-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webviewTag: false, devTools: !app.isPackaged },
     });
@@ -150,7 +156,7 @@ else {
     await startSession(provider, profiles[provider] || { apiKey: '', model: PROVIDERS[provider].model || 'minimax-m2.7' });
     mainWindow.show();
     // Start at the PDF drop zone. Settings remain available from the header or Ctrl+,.
-  }).catch(() => { dialog.showErrorBox('Topic to Test could not start', 'Close the app and try again. If it continues, reinstall Topic to Test.'); app.quit(); });
+  }).catch(() => { dialog.showErrorBox('Pollen could not start', 'Close the app and try again. If it continues, reinstall Pollen.'); app.quit(); });
   app.on('window-all-closed', () => app.quit());
   app.on('will-quit', () => closeServer(currentServer));
 }
