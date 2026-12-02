@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Turn PDF study notes into an AI-written practice quiz using a local server.">
+<title>Topic to Test · PDF Quiz Studio</title>
+<style>
+:root{color-scheme:light;--ink:#152f36;--muted:#536c73;--teal:#006b63;--line:#cbdcde;--soft:#e6f4ef}*{box-sizing:border-box}body{margin:0;background:#eef5f6;color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}button,input,textarea,summary{outline-offset:4px}:focus-visible{outline:3px solid #168b9a}button{border:1px solid var(--line);border-radius:10px;padding:10px 17px;background:white;color:var(--ink);font-weight:650}button:hover:not(:disabled){background:#edf7f5;border-color:#88aaa6}button.primary{background:var(--teal);border-color:var(--teal);color:white}button.primary:hover:not(:disabled){background:#00564f}input[type=text],input[type=number],textarea{width:100%;border:1px solid #9bb5ba;border-radius:9px;padding:11px 12px;background:#fff;color:var(--ink)}input[type=checkbox],input[type=radio]{accent-color:var(--teal);width:19px;height:19px;flex-shrink:0}textarea{resize:vertical;min-height:190px}header{border-bottom:1px solid var(--line);background:#fff}nav{max-width:1220px;margin:auto;padding:19px 32px;display:flex;justify-content:space-between;align-items:center;gap:15px}.brand{font-weight:800;letter-spacing:-.6px;font-size:21px;display:flex;align-items:center;gap:10px}.logo{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--teal);color:white}.privacy{font-size:14px;color:var(--muted)}main{max-width:1220px;margin:0 auto;padding:42px 32px 55px}.eyebrow{font-size:14px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}h1{font-size:clamp(30px,4vw,48px);letter-spacing:-1.7px;line-height:1.12;margin:0 0 15px}h2{font-size:21px;letter-spacing:-.4px;margin:0}h3{font-size:18px;margin:0 0 8px}.intro{max-width:700px;color:var(--muted);margin:0 0 30px}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.13fr);gap:24px;align-items:start}.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:25px;box-shadow:0 4px 14px #15333b04}.card+.card{margin-top:20px}.section-head{display:flex;align-items:center;gap:11px;margin-bottom:18px}.step{display:grid;place-items:center;width:29px;height:29px;border:1px solid #bed9d5;border-radius:50%;font-size:14px;color:var(--teal);font-weight:750;background:var(--soft)}.drop{border:2px dashed #9ebebc;background:#f6fbfa;border-radius:12px;padding:28px 18px;text-align:center}.drop.drag{background:#dcefe9;border-color:var(--teal)}.file-icon{display:block;font-size:30px;color:var(--teal);margin:0 0 7px}.drop strong{display:block;font-size:18px}.small{font-size:14px;color:var(--muted)}.drop p{margin:5px 0 16px}.file-button{display:inline-block;background:white;border:1px solid #8eada9;border-radius:9px;padding:9px 17px;font-weight:650;cursor:pointer}.file-button:focus-within{outline:3px solid #168b9a;outline-offset:4px}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.status{font-size:14px;margin:14px 0 0;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.status.error{color:#a52d34}.status:empty{display:none}details{margin-top:18px}summary{cursor:pointer;color:var(--teal);font-weight:650}details p{margin:10px 0}.text-label{display:block;margin:14px 0 7px;font-size:14px;font-weight:650}.text-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px}.text-tools button{padding:6px 11px;font-size:14px}.field{display:block;font-weight:650;font-size:14px;margin-bottom:8px}.field-row{display:grid;grid-template-columns:1fr 100px;gap:15px;margin-bottom:20px}fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-size:14px;font-weight:650;padding:0;margin-bottom:10px}.types{display:grid;grid-template-columns:1fr 1fr;gap:10px}.type{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;align-items:flex-start;gap:8px;cursor:pointer}.type:has(input:checked){border-color:var(--teal);background:#f0f8f5}.type input{margin-top:3px}.type strong{display:block;font-size:14px}.type small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.presets{display:flex;gap:8px;margin:12px 0 14px;flex-wrap:wrap}.presets button{font-size:14px;padding:6px 10px}.generate{width:100%;margin-top:17px;padding:13px}.notice{background:#f0f5f8;border-radius:9px;padding:12px 14px;font-size:14px;color:#425e6a;margin:15px 0 0}.workspace{min-height:670px}.workspace-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding-bottom:20px;border-bottom:1px solid var(--line)}.badge{font-size:13px;font-weight:700;color:var(--teal);background:var(--soft);padding:5px 10px;border-radius:20px;white-space:nowrap}.empty{padding:55px 5px;text-align:center}.empty-art{width:110px;height:120px;border-radius:13px;border:2px solid #97bcb8;background:#f2f9f7;margin:0 auto 26px;transform:rotate(-5deg);padding:22px 18px;box-shadow:9px 9px 0 #e3efed}.empty-art span{display:block;height:6px;border-radius:4px;background:#b5d2ce;margin-bottom:12px}.empty-art span:nth-child(2){width:75%}.empty-art span:nth-child(4){width:60%;background:#6fa59e}.empty p{max-width:340px;margin:10px auto;color:var(--muted)}.example{margin-top:18px}.quiz-title{font-size:23px;margin:21px 0 3px;overflow-wrap:anywhere}.quiz-meta{margin:0 0 17px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.toolbar button{font-size:14px;padding:8px 11px}.question{padding:22px 0;border-top:1px solid var(--line);break-inside:avoid;overflow-wrap:anywhere}.q-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}.q-number{font-size:14px;font-weight:750}.q-type{font-size:13px;color:var(--muted)}.question legend{font-size:16px;font-weight:550;margin:0 0 13px;line-height:1.6}.choices{display:grid;gap:8px}.choice{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:9px;padding:10px 12px;cursor:pointer;overflow-wrap:anywhere}.choice:has(input:checked){border-color:var(--teal);background:var(--soft)}.choice input{margin:0}.answer-box{min-height:90px}.feedback{font-size:14px;background:#f0f8f4;border-left:3px solid #2d8b69;border-radius:0 8px 8px 0;padding:12px;margin-top:13px;overflow-wrap:anywhere}.feedback.wrong{background:#fff3f2;border-color:#c46262}.feedback p{margin:5px 0}.source{color:var(--muted);font-size:13px}.result{border:1px solid #b7d8ce;background:var(--soft);border-radius:11px;padding:18px;margin:18px 0}.result strong{display:block;font-size:27px}.result p{margin:5px 0 0}.progress-wrap{margin:16px 0}.progress-label{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:7px}progress{width:100%;height:8px;accent-color:var(--teal)}.quiz-actions{border-top:1px solid var(--line);padding-top:20px;display:flex;gap:10px;flex-wrap:wrap}.print-key{display:flex;align-items:center;gap:7px;font-size:14px;margin:12px 0}.print-answer{display:none}footer{max-width:1220px;margin:auto;padding:0 32px 28px;color:var(--muted);font-size:13px}[hidden]{display:none!important}@media(max-width:850px){.layout{grid-template-columns:1fr}.workspace{min-height:420px}main{padding:30px 18px}nav{padding:17px 18px}.privacy{max-width:155px;text-align:right}.card{padding:21px}.empty{padding:40px 0}}@media(max-width:420px){.types{grid-template-columns:1fr}.field-row{grid-template-columns:1fr 90px}.brand{font-size:18px}.privacy{font-size:12px}h1{letter-spacing:-1px}}@media print{body{background:#fff;color:#000;font-size:12pt}header,.hero,.setup,footer,.workspace-head,.toolbar,.quiz-actions,.progress-wrap,.print-key,.quiz-meta,.result,.feedback,.answer-input{display:none!important}main{padding:0;max-width:none}.layout{display:block}.card{border:0;box-shadow:none;padding:0}.question{padding:16px 0}.question input{display:none}.choice{border:0;padding:3px 0}.choice:has(input:checked){background:transparent}.choice:before{content:'○';margin-right:8px}.question:has(.answer-input) fieldset:after{content:'________________________________________________';display:block;margin:20px 0}.print-answer{display:none}body.with-key .print-answer{display:block;margin-top:12px;font-size:11pt}.quiz-title{margin-top:0}.q-type{color:#333}.question legend{font-size:12pt}body:has(#quiz[hidden]) main:after{content:'Generate a quiz before printing.'}}
+.type{display:block;cursor:default}.type label{display:block;font-size:14px;font-weight:700}.type small{min-height:40px}.type input[type=number]{width:100%;height:auto;margin:10px 0 0}.type.active{border-color:var(--teal);background:#f0f8f5}.type input[type=number]:invalid{border-color:#a52d34}output.total-count{display:block;min-height:49px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#f3f8f8;font-weight:700}
+.question-group{margin-top:26px}.group-heading{margin:0;padding:12px 14px;background:var(--soft);border-radius:9px;color:var(--teal);font-size:17px;break-after:avoid}.enum-help{margin:0 0 12px}.enum-answers{display:grid;gap:12px}.enum-item label{display:block;font-size:14px;font-weight:650;margin-bottom:5px}.print-line{display:none}@media print{.group-heading{background:none;border-bottom:2px solid #333;border-radius:0;color:#000;padding:10px 0;font-size:13pt}.enum-help{font-size:10pt}.enum-item{break-inside:avoid}.print-line{display:block;margin:8px 0 15px}.question:has(.enum-answers) fieldset:after{display:none}}
+.type label.type-toggle{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:16px}.type-toggle input[type=checkbox]{margin:0;width:20px;height:20px}.type:not(.active) small{opacity:.75}.type input[type=number]:disabled{background:#edf2f3;color:#6c8187}.layout.practice-only{grid-template-columns:minmax(0,1fr);max-width:920px;margin-inline:auto}.workspace-head{flex-wrap:wrap;gap:12px}.workspace-head button{margin-left:auto;font-size:14px}.loading-dialog{border:1px solid var(--line);border-radius:20px;padding:34px 28px;width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 32px);text-align:center;box-shadow:0 24px 80px #152f3640;color:var(--ink);background:#fff}.loading-dialog::backdrop{background:#16383f66;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}.loading-dialog h2{margin:18px 0 10px}.loading-dialog .status{min-height:48px;font-size:16px}.loading-dialog button{margin-top:15px}.loading-spinner{width:46px;height:46px;margin:auto;border:4px solid #d8e9e5;border-top-color:var(--teal);border-radius:50%;animation:loading-spin 1s linear infinite}body.generating{overflow:hidden}@keyframes loading-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.loading-spinner{animation:none;border-style:dotted}}@media print{#edit-setup,.loading-dialog{display:none!important}}
+.review-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 16px;padding-bottom:12px;border-bottom:1px solid var(--line)}.review-tabs button[aria-selected=true]{background:var(--teal);color:white;border-color:var(--teal)}.review-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.review-note{padding:22px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.review-note h3{font-size:17px}.review-note p{margin:8px 0;white-space:pre-wrap}@media print{.review-tabs,#missed-review-panel{display:none!important}#quiz-panel{display:block!important}}
+.model-settings{margin:0 0 22px;padding:16px;border:1px solid var(--line);border-radius:10px;background:#f6fbfa}.model-row{display:flex;align-items:center;gap:10px}.model-row select{min-width:0;flex:1;width:100%;font:inherit;color:var(--ink);border:1px solid #9bb5ba;border-radius:9px;padding:11px 36px 11px 12px;appearance:none;background-color:white;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 21px) 50%,calc(100% - 15px) 50%;background-size:6px 6px;background-repeat:no-repeat}.model-row select:focus-visible{outline:3px solid #168b9a;outline-offset:3px}.model-row button{flex-shrink:0;font-size:14px}@media(max-width:500px){.model-row{align-items:stretch;flex-direction:column}}
+.request-dialog{width:min(540px,calc(100% - 32px));text-align:left}.request-dialog h2{margin-top:0}.request-dialog textarea{min-height:140px;margin-top:6px}.request-dialog .request-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:18px}.request-dialog .request-actions button{margin-top:0}.request-dialog .status{min-height:0}
+</style>
+</head>
+<body>
+<header><nav aria-label="Brand"><div class="brand"><span class="logo" aria-hidden="true">Q</span>Topic to Test</div><span class="privacy">AI-written quizzes · Your API key stays on your PC</span></nav></header>
+<main>
+<div class="hero" id="hero"><p class="eyebrow">PDF Quiz Studio</p><h1>Your notes. Your next quiz.</h1><p class="intro">Turn study material into a little more confidence. Upload your PDF, choose how you want to practice, and put your knowledge to the test.</p></div>
+<div class="layout" id="page-layout"><div class="setup" id="setup-panel">
+<section class="card" aria-labelledby="source-heading"><div class="section-head"><span class="step" aria-hidden="true">1</span><h2 id="source-heading">Add your study material</h2></div>
+<div id="drop" class="drop"><span class="file-icon" aria-hidden="true">▤</span><strong>Drop your PDF here</strong><p class="small">Text-based PDFs · Up to 25 MB / 200 pages</p><label class="file-button">Choose PDF<input class="visually-hidden" type="file" id="pdf-file" accept=".pdf,application/pdf"></label></div>
+<p id="file-status" class="status" role="status" aria-live="polite"></p>
+<details id="source-details"><summary>Review text or paste your own notes</summary><p class="small">Check the extracted text before generating. For scanned PDFs, use OCR first or paste the text here. English notes work best.</p><label class="text-label" for="source-text">Study text</label><textarea id="source-text" maxlength="500000" placeholder="Photosynthesis is the process by which plants convert sunlight into chemical energy.&#10;&#10;The states of matter include solid, liquid, and gas."></textarea><div class="text-tools"><span id="text-count" class="small">0 words</span><button id="sample" type="button">Use sample notes</button></div></details>
+<p class="small">PDF text is extracted on this device. When you generate a quiz, that text is sent through your local server to your selected provider: NVIDIA NIM, OpenAI, OpenCode Console, or OpenRouter. Internet access is also needed to load the PDF reader.</p></section>
+<section class="card" aria-labelledby="settings-heading"><div class="section-head"><span class="step" aria-hidden="true">2</span><h2 id="settings-heading" tabindex="-1">Make it your kind of quiz</h2></div>
+<form id="settings"><div class="field-row"><div><label class="field" for="quiz-name">Quiz title</label><input type="text" id="quiz-name" value="My practice quiz" maxlength="100"></div><div><label class="field" for="count">Total</label><output id="count" class="total-count" for="count-identification count-truefalse count-enumeration count-multiple" aria-live="polite">8</output></div></div>
+<div id="openrouter-settings" class="model-settings" hidden><label class="field" for="openrouter-model">OpenRouter model</label><div class="model-row"><select id="openrouter-model" aria-describedby="model-cost-note model-status"><option value="openrouter/free">Free router · automatic free model</option></select><button type="button" id="refresh-models">Refresh models</button></div><p id="model-cost-note" class="small">The free router uses available free models. Paid models use OpenRouter credits.</p><p id="model-status" class="status" role="status" aria-live="polite"></p></div>
+<fieldset aria-describedby="count-help"><legend>Question counts · customize each type</legend><div class="types">
+<div class="type active"><label class="type-toggle" for="enable-identification"><input type="checkbox" name="type-enabled" id="enable-identification" data-type="identification" checked aria-controls="count-identification"><span>Identification</span></label><small id="help-identification">Name the missing term</small><input type="number" name="type-count" data-type="identification" id="count-identification" min="0" step="1" value="2" required aria-label="Number of identification questions" aria-describedby="help-identification"></div>
+<div class="type active"><label class="type-toggle" for="enable-truefalse"><input type="checkbox" name="type-enabled" id="enable-truefalse" data-type="truefalse" checked aria-controls="count-truefalse"><span>True or false</span></label><small id="help-truefalse">Check a statement</small><input type="number" name="type-count" data-type="truefalse" id="count-truefalse" min="0" step="1" value="2" required aria-label="Number of true or false questions" aria-describedby="help-truefalse"></div>
+<div class="type active"><label class="type-toggle" for="enable-enumeration"><input type="checkbox" name="type-enabled" id="enable-enumeration" data-type="enumeration" checked aria-controls="count-enumeration"><span>Enumeration</span></label><small id="help-enumeration">Recall the items in a list</small><input type="number" name="type-count" data-type="enumeration" id="count-enumeration" min="0" step="1" value="2" required aria-label="Number of enumeration questions" aria-describedby="help-enumeration"></div>
+<div class="type active"><label class="type-toggle" for="enable-multiple"><input type="checkbox" name="type-enabled" id="enable-multiple" data-type="multiple" checked aria-controls="count-multiple"><span>Multiple choice</span></label><small id="help-multiple">Choose from four answers</small><input type="number" name="type-count" data-type="multiple" id="count-multiple" min="0" step="1" value="2" required aria-label="Number of multiple choice questions" aria-describedby="help-multiple"></div>
+</div></fieldset><div class="presets"><button type="button" id="all-types">2 of each (8)</button><button type="button" id="one-each">One of each (4)</button></div>
+<p class="small" id="count-help">Check the question types you want, then set their counts. Uncheck a type to leave it out; its count is remembered. Questions are grouped by type. Larger quizzes are written in batches; the notes must contain enough material to support your counts.</p>
+<button class="primary generate" id="generate" type="submit">Generate my AI quiz</button><button type="button" id="cancel-generation" hidden>Cancel generation</button><p id="generation-status" class="status" role="status" aria-live="polite"></p>
+<p class="notice">AI reads your PDF text and creates questions for your selected types and counts, with answers and explanations. Exact source quotes are optional and do not block your quiz. Review AI-generated answers against your notes. Start <strong>Start Quiz.cmd</strong>: choose <strong>1 for NVIDIA NIM</strong>, <strong>2 for OpenAI</strong>, <strong>3 for OpenCode Console</strong>, or <strong>4 for OpenRouter</strong>. Keep that window open. For OpenRouter, select a model above; free models have usage limits and paid models use credits. OpenCode Console requires API credits and an accessible model.</p></form></section></div>
+<section class="card workspace" aria-labelledby="workspace-heading"><div class="workspace-head"><h2 id="workspace-heading">Your practice space</h2><span class="badge" id="workspace-badge">Ready when you are</span><button type="button" id="edit-setup" hidden>Quiz settings</button></div>
+<div id="empty" class="empty"><div class="empty-art" aria-hidden="true"><span></span><span></span><span></span><span></span></div><h3>A fresh quiz starts here</h3><p>Add your notes and choose your question types. Your quiz and answer review will appear right here.</p><button type="button" class="example" id="try-example">Try a sample quiz (no API call)</button></div>
+<div id="quiz" hidden><h3 class="quiz-title" id="quiz-title" tabindex="-1"></h3><p class="small quiz-meta" id="quiz-meta"></p>
+<div class="toolbar"><button type="button" id="print">Print quiz</button><button type="button" id="download">Download quiz + key (.txt)</button></div><label class="print-key"><input type="checkbox" id="include-key">Include answer key when printing</label>
+<div class="progress-wrap"><div class="progress-label"><span id="progress-text">0 answered</span><span id="progress-total"></span></div><progress id="progress" value="0" max="1" aria-label="Questions answered"></progress></div>
+<div id="result" class="result" role="status" tabindex="-1" hidden></div>
+<div id="review-tabs" class="review-tabs" role="tablist" aria-label="Quiz results" hidden><button type="button" id="tab-quiz" role="tab" aria-selected="true" aria-controls="quiz-panel">Quiz answers</button><button type="button" id="tab-review" role="tab" aria-selected="false" aria-controls="missed-review-panel" tabindex="-1">Review missed topics</button></div>
+<div id="quiz-panel" role="tabpanel" aria-labelledby="tab-quiz" tabindex="0"><form id="answers"><div id="questions"></div></form></div>
+<section id="missed-review-panel" role="tabpanel" aria-labelledby="tab-review" tabindex="0" hidden><div class="review-toolbar"><h3>Notes to review</h3><button type="button" id="copy-review" disabled>Copy all</button></div><p id="review-summary" class="small"></p><p id="copy-review-status" class="status" role="status" aria-live="polite"></p><textarea id="review-copy-text" readonly hidden aria-label="Correct answers and explanations ready to copy"></textarea><div id="missed-review-list"></div></section>
+<div class="quiz-actions"><button type="submit" form="answers" id="check" class="primary">Check my answers</button><button type="button" id="retake-missed" hidden>Retake missed + new topics · Full AI quiz</button><button type="button" id="retry">Retry original quiz</button></div>
+<p class="small">Enumeration gives 1 point per correct item; other question types give 1 point each. Text answers accept key terms, AI-provided alternate names, missing UML brackets and dashes, and small spelling mistakes. Each AI retake creates a full quiz with your original counts and types: fresh questions about missed topics, plus other PDF topics to fill the remaining slots. This uses provider quota. Retry original quiz reuses the original questions without an API request.</p><p id="retake-status" class="status" role="status" aria-live="polite"></p><button type="button" id="cancel-retake" hidden>Cancel new retake</button></div>
+</section></div></main>
+<footer id="page-footer">This app keeps your notes and quiz in memory. Print or download to keep a copy. AI generation sends study text to your selected API provider and uses that account's quota.</footer>
+<dialog id="generation-dialog" class="loading-dialog" aria-labelledby="loading-title" aria-describedby="loading-message loading-quota"><div class="loading-spinner" aria-hidden="true"></div><h2 id="loading-title">Creating your quiz</h2><p id="loading-message" class="status" role="status" aria-live="polite">Connecting to your AI provider…</p><p id="loading-quota" class="small">Please keep this page open. AI generation uses your provider's quota or credits.</p><button id="cancel-loading" type="button" autofocus>Cancel generation</button></dialog>
+<dialog id="request-dialog" class="loading-dialog request-dialog" aria-labelledby="request-title" aria-describedby="request-summary request-help"><form id="request-form"><h2 id="request-title">Any requests for this quiz?</h2><p id="request-summary" class="small"></p><label class="field" for="request-note">Request note (optional)</label><textarea id="request-note" maxlength="2000" rows="5" placeholder="Focus on requirements engineering and UML use case diagrams. Prioritize pages 4–8 and include practical examples." aria-describedby="request-help" autofocus></textarea><p id="request-help" class="small">Mention the PDF sections, pages, or topics to emphasize. Leave blank to use the usual coverage. Up to 2,000 characters.</p><p id="request-error" class="status" role="alert"></p><div class="request-actions"><button type="button" id="cancel-request">Cancel</button><button type="submit" id="confirm-request" class="primary">Generate quiz</button></div></form></dialog>
+<script>
+'use strict';
+// Local scoring and a fixed demo. Real questions are generated by the local AI backend.
+const TYPE_NAMES={identification:'Identification',truefalse:'True or false',enumeration:'Enumeration',multiple:'Multiple choice'};
+const SAMPLE=`Biology study notes
+
+Photosynthesis is the process by which plants convert sunlight into chemical energy.
+Mitosis is the process of cell division that produces two genetically identical daughter cells.
+Osmosis is the movement of water through a selectively permeable membrane.
+Diffusion is the movement of particles from a region of higher concentration to a region of lower concentration.
+Chlorophyll is the green pigment that absorbs light energy in plants.
+An ecosystem is a community of living organisms interacting with their physical environment.
+A habitat is the natural environment in which an organism lives.
+Homeostasis is the maintenance of a stable internal environment in an organism.
+The states of matter include solid, liquid, and gas.
+The main parts of a plant include roots, stems, leaves, and flowers.
+The stages of mitosis include prophase, metaphase, anaphase, and telophase.
+The main components of an ecosystem:
+- Producers
+- Consumers
+- Decomposers`;
+const DEMO=[
+ {type:'identification',prompt:'What green pigment absorbs light energy in plants?',answer:'Chlorophyll',explanation:'Chlorophyll is the light-absorbing green pigment in plants.',source:{page:null,excerpt:'Chlorophyll is the green pigment that absorbs light energy in plants.'}},
+ {type:'truefalse',prompt:'Osmosis involves water moving through a selectively permeable membrane.',answer:'True',options:['True','False'],explanation:'The study notes define osmosis as water movement through a selectively permeable membrane.',source:{page:null,excerpt:'Osmosis is the movement of water through a selectively permeable membrane.'}},
+ {type:'enumeration',prompt:'List the 3 states of matter named in the study notes.',answer:['solid','liquid','gas'],explanation:'The notes explicitly list solid, liquid, and gas as the three states of matter.',source:{page:null,excerpt:'The states of matter include solid, liquid, and gas.'}},
+ {type:'multiple',prompt:'Which process produces two genetically identical daughter cells?',answer:'Mitosis',options:['Diffusion','Mitosis','Osmosis','Photosynthesis'],explanation:'Mitosis is the cell-division process that produces two genetically identical daughter cells.',source:{page:null,excerpt:'Mitosis is the process of cell division that produces two genetically identical daughter cells.'}},
+];
+function norm(s){return String(s).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim().replace(/^(?:a|an|the) /,'');}
+function singularWord(word){if(word.length>4&&word.endsWith('ies'))return word.slice(0,-3)+'y';if(/(?:sses|shes|ches|xes|zes)$/.test(word))return word.slice(0,-2);if(word.length>3&&word.endsWith('s')&&!/(?:ss|us|is)$/.test(word))return word.slice(0,-1);return word;}
+function answerWords(text){return norm(text).split(' ').filter(Boolean).map(singularWord);}
+function plainAnswer(text){return String(text).normalize('NFKC').replace(/\\([<>])/g,'$1').replace(/(?:<<|«)\s*([\p{L}][\p{L}\p{N}\s._-]*)\s*(?:>>|»)/gu,'$1');}
+function spellingDistance(a,b,limit){
+ if(a===b)return 0;if(Math.abs(a.length-b.length)>limit)return limit+1;
+ let previous=Array.from({length:b.length+1},(_,i)=>i),beforePrevious=null;
+ for(let i=1;i<=a.length;i++){const row=[i];for(let j=1;j<=b.length;j++){row[j]=Math.min(row[j-1]+1,previous[j]+1,previous[j-1]+(a[i-1]===b[j-1]?0:1));if(beforePrevious&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])row[j]=Math.min(row[j],beforePrevious[j-2]+1);}if(Math.min(...row)>limit)return limit+1;beforePrevious=previous;previous=row;}return previous[b.length];
+}
+function answerMatches(response,expected){
+ response=plainAnswer(response);expected=plainAnswer(expected);
+ const typedWords=norm(response).split(' '),acronyms=String(expected).match(/\b[A-Z][A-Z0-9]{1,5}\b/g)||[];if(acronyms.some(word=>!typedWords.includes(word.toLowerCase())))return false;
+ const numbers=text=>String(text).normalize('NFKC').replace(/[−﹣－]/g,'-').match(/[+-]?\d+(?:\.\d+)?/g)||[];
+ if(JSON.stringify(numbers(response))!==JSON.stringify(numbers(expected)))return false;
+ const symbols=text=>String(text).normalize('NFKC').match(/[+#*<>=≠≤≥]/g)||[];if(JSON.stringify(symbols(response))!==JSON.stringify(symbols(expected)))return false;
+ const actual=answerWords(response),correct=answerWords(expected);if(!actual.length||!correct.length)return false;
+ const a=actual.join(''),b=correct.join('');if(a===b)return true;
+ if(actual.length!==correct.length){if(Math.min(a.length,b.length)<8)return false;if(actual.some(w=>w.length<5&&!b.includes(w))||correct.some(w=>w.length<5&&!a.includes(w)))return false;return spellingDistance(a,b,1)<=1;}
+ let edits=0;for(let i=0;i<actual.length;i++){if(actual[i]===correct[i])continue;const length=Math.min(actual[i].length,correct[i].length),limit=length>=12?2:length>=5?1:0;if(!limit)return false;const distance=spellingDistance(actual[i],correct[i],limit);if(distance>limit||(edits+=distance)>2)return false;}return true;
+}
+function keywordMatches(response,keyword){
+ if(answerMatches(response,keyword))return true;
+ response=plainAnswer(response);keyword=plainAnswer(keyword);
+ // Keep numeric values, operators, negations, and short acronyms significant.
+ if(/[\d+#*<>=≠≤≥]/.test(response+keyword))return false;
+ const negatives=text=>norm(text).split(' ').filter(w=>['no','not','non','never','without','except'].includes(w)).sort().join(' ');
+ if(negatives(response)!==negatives(keyword))return false;
+ const typed=norm(response).split(' '),width=norm(keyword).split(' ').length;
+ for(let i=0;i+width<=typed.length;i++)if(answerMatches(typed.slice(i,i+width).join(' '),keyword))return true;
+ return false;
+}
+function textAnswerMatches(response,expected,accepted=[],question){
+ const variants=[expected,...accepted];
+ const alias=String(expected).match(/^([^()]+?)\s*\(([^()]+)\)\s*$/);
+ if(alias&&!/[\d+#*<>=≠≤≥]/.test(alias[2])&&!/\b(?:not|except|only|without)\b/i.test(alias[2]))variants.push(alias[1].trim(),alias[2].trim());
+ const filler=new Set(['a','an','the','of','process','relationship','diagram','model','method','technique','term','type']);
+ return variants.some(variant=>{
+  if(keywordMatches(response,variant))return true;
+  const plain=plainAnswer(variant);if(/[\d+#*<>=≠≤≥]/.test(plain))return false;
+  const words=plain.match(/[\p{L}\p{N}]+/gu)||[],key=words.filter(w=>!filler.has(singularWord(w.toLowerCase())));
+  if(key.length>0&&key.length<words.length&&keywordMatches(response,key.join(' ')))return true;
+  // Context already stated in the question need not be repeated in each answer.
+  const protectedWords=new Set(['no','not','non','never','without','except','only','and','or']);
+  const context=new Set(answerWords(question?.prompt||'').filter(w=>w.length>3&&!protectedWords.has(w)));
+  const distinctive=words.filter(w=>!context.has(singularWord(w.toLowerCase())));
+  if(!distinctive.length||distinctive.length===words.length||distinctive.every(w=>filler.has(singularWord(w.toLowerCase()))||protectedWords.has(w.toLowerCase())))return false;
+  const shortened=distinctive.join(' '),others=Array.isArray(question?.answer)?question.answer.filter(a=>a!==expected):[];
+  if(others.some(other=>keywordMatches(other,shortened)))return false;
+  return keywordMatches(response,shortened);
+ });
+}
+function questionPoints(question){return question.type==='enumeration'?question.answer.length:1;}
+function grade(question,response){
+ if(question.type==='enumeration'){
+  const values=Array.isArray(response)?response:String(response).split(/[\n;,]+/),entered=[...new Map(values.filter(v=>norm(v)).map(v=>[answerWords(v).join(''),v])).values()];
+  // Match each submitted item to at most one expected answer, including with typo tolerance.
+  const assigned=Array(question.answer.length).fill(-1);
+  function assign(input,visited){for(let j=0;j<question.answer.length;j++){if(visited.has(j)||!textAnswerMatches(entered[input],question.answer[j],question.acceptedAnswers?.[j],question))continue;visited.add(j);if(assigned[j]===-1||assign(assigned[j],visited)){assigned[j]=input;return true;}}return false;}
+  const matched=entered.reduce((count,value,i)=>count+(assign(i,new Set())?1:0),0);return {points:matched,maxPoints:questionPoints(question),matched,total:question.answer.length,missingAnswers:question.answer.filter((answer,j)=>assigned[j]===-1)};
+ }
+ return {points:question.type==='identification'?(textAnswerMatches(response,question.answer,question.acceptedAnswers?.[0],question)?1:0):(norm(response)===norm(question.answer)?1:0),maxPoints:1};
+}
+function hasResponse(response){return (Array.isArray(response)?response:[response]).some(value=>value.trim());}
+function isResponseComplete(response){return (Array.isArray(response)?response:[response]).every(value=>value.trim());}
+// UI: untrusted document text is always rendered as text, never as HTML.
+const $=id=>document.getElementById(id);let currentQuiz=[],fullQuiz=[],missedQuestions=[],questionHistory=[],quizSource='',quizModel='',quizRequestNote='',quizTitle='',submitted=false,busy=false,generationController=null,requestResolver=null,modelCatalogLoading=false,routerDefaultModel='openrouter/free',routerModels=[];
+function el(tag,text,className){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;}
+function status(id,text,error=false){$(id).textContent=text;$(id).classList.toggle('error',error);if(['generation-status','retake-status'].includes(id)&&$('generation-dialog').open)$('loading-message').textContent=text;}
+function setPracticeView(active){$('setup-panel').hidden=active;$('hero').hidden=active;$('page-footer').hidden=active;$('page-layout').classList.toggle('practice-only',active);$('edit-setup').hidden=!active;}
+function openLoading(review){$('loading-title').textContent=review?'Creating your next full quiz':'Creating your quiz';$('loading-message').textContent='Connecting to your AI provider…';document.body.classList.add('generating');$('generation-dialog').showModal();}
+function closeLoading(){if($('generation-dialog').open)$('generation-dialog').close();document.body.classList.remove('generating');}
+function askRequestNote(review,counts){
+ $('request-title').textContent=review?'Any requests for your retake?':'Any requests for this quiz?';
+ $('request-summary').textContent=Object.entries(counts).filter(([type,count])=>count>0).map(([type,count])=>count+' '+TYPE_NAMES[type]).join(' · ')+(review?' · Original quiz counts retained.':'');
+ $('request-note').value=quizRequestNote;$('confirm-request').textContent=review?'Generate full retake':'Generate quiz';
+ $('request-help').textContent=review?'Optional: focus on particular PDF sections or topics. Your note guides new questions and the angle of missed-topic questions; original counts and types stay the same. Up to 2,000 characters.':'Mention the PDF sections, pages, or topics to emphasize. Leave blank to use the usual coverage. Up to 2,000 characters.';
+ status('request-error','');document.body.classList.add('generating');
+ return new Promise(resolve=>{requestResolver=resolve;$('request-dialog').showModal();});
+}
+function finishRequestNote(note){const resolve=requestResolver;requestResolver=null;if($('request-dialog').open)$('request-dialog').close();document.body.classList.remove('generating');resolve?.(note);}
+function updateModelCost(){const id=$('openrouter-model').value,model=routerModels.find(item=>item.id===id),free=id==='openrouter/free'||model?.free;$('model-cost-note').textContent=free?'Free model · OpenRouter usage limits and availability apply.':'Paid or configured model · check OpenRouter pricing. Generation may use your API credits.';}
+async function loadOpenRouterModels(){
+ if(busy||modelCatalogLoading)return;
+ modelCatalogLoading=true;$('refresh-models').disabled=true;$('openrouter-model').disabled=true;status('model-status','Loading current OpenRouter models…');
+ const selected=$('openrouter-model').value;
+ try{
+  const response=await fetch('/api/models');const result=await response.json();if(!response.ok||!Array.isArray(result.models))throw Error(result.error||'Could not load OpenRouter models.');
+  routerModels=result.models;$('openrouter-model').replaceChildren();
+  for(const free of [true,false]){const group=el('optgroup');group.label=free?'Free models':'Paid models · API credits required';for(const model of routerModels.filter(item=>item.free===free)){const option=el('option',`${model.name} · ${model.id}`);option.value=model.id;group.append(option);}if(group.children.length)$('openrouter-model').append(group);}
+  if(!routerModels.some(item=>item.id===routerDefaultModel)){const option=el('option','Configured model (check pricing) · '+routerDefaultModel);option.value=routerDefaultModel;$('openrouter-model').append(option);}
+  const preferred=selected||routerDefaultModel;
+  $('openrouter-model').value=[...routerModels.map(item=>item.id),routerDefaultModel].includes(preferred)?preferred:routerDefaultModel;
+  status('model-status',`${routerModels.length} models loaded. Starts with the model selected in Start Quiz.cmd; you can switch for this session.`);
+ }catch(error){status('model-status',error instanceof TypeError?'Could not load the model list. Keep the quiz server running and try Refresh models.':error.message,true);}
+ finally{modelCatalogLoading=false;$('refresh-models').disabled=busy;$('openrouter-model').disabled=busy;updateModelCost();}
+}
+async function loadProviderSettings(){
+ if(location.protocol==='file:')return;
+ try{const response=await fetch('/api/session');if(!response.ok)return;const session=await response.json();if(session.provider!=='openrouter'||!session.modelSelection)return;routerDefaultModel=session.model;$('openrouter-settings').hidden=false;
+  $('openrouter-model').replaceChildren();const option=el('option',session.model==='openrouter/free'?'Free router · automatic free model':'Configured model (check pricing) · '+session.model);option.value=session.model;$('openrouter-model').append(option);$('openrouter-model').value=session.model;await loadOpenRouterModels();
+ }catch{}
+}
+function countWords(){const n=$('source-text').value.trim().split(/\s+/).filter(Boolean).length;$('text-count').textContent=n.toLocaleString()+' words';}
+function useSample(){if($('source-text').value.trim()&&!confirm('Replace your current study text with sample notes?'))return false;$('source-text').value=SAMPLE;$('source-details').open=true;status('file-status','Sample biology notes loaded.');countWords();return true;}
+function readCounts(){return Object.fromEntries([...document.querySelectorAll('[name="type-count"]')].map(input=>[input.dataset.type,!$('enable-'+input.dataset.type).checked?0:input.value.trim()===''?NaN:Number(input.value)]));}
+function updateCounts(){const counts=readCounts(),total=Object.values(counts).reduce((sum,n)=>sum+n,0),valid=Object.values(counts).every(n=>Number.isSafeInteger(n)&&n>=0)&&Number.isSafeInteger(total);$('count').textContent=valid?total:'—';document.querySelectorAll('[name="type-count"]').forEach(input=>{const enabled=$('enable-'+input.dataset.type);if(Number(input.value)>0)input.dataset.lastCount=input.value;input.disabled=busy||!enabled.checked;enabled.disabled=busy;input.closest('.type').classList.toggle('active',enabled.checked);});}
+function setCounts(count){document.querySelectorAll('[name="type-count"]').forEach(input=>{input.value=String(count);$('enable-'+input.dataset.type).checked=count>0;});updateCounts();}
+function setBusy(value){busy=value;for(const id of ['generate','pdf-file','sample','try-example','all-types','one-each','retry','retake-missed','edit-setup'])$(id).disabled=value;$('refresh-models').disabled=value||modelCatalogLoading;$('openrouter-model').disabled=value||modelCatalogLoading;$('source-text').readOnly=value;$('quiz-name').readOnly=value;updateCounts();}
+function getResponse(index){const q=currentQuiz[index];if(q.type==='enumeration')return q.answer.map((answer,j)=>$('answer-'+index+'-'+j).value);return q.options?document.querySelector(`input[name="q${index}"]:checked`)?.value||'':$('answer-'+index).value;}
+function updateProgress(){const answered=currentQuiz.filter((q,i)=>isResponseComplete(getResponse(i))).length;$('progress').value=answered;$('progress-text').textContent=answered+' answered';}
+function answerText(q){return Array.isArray(q.answer)?q.answer.join('; '):q.answer;}
+function sourceNote(q){if(q.source?.verified===false||!q.source?.excerpt)return 'AI-generated answer. Review against your study notes.';return (q.source.page?'Page '+q.source.page+' · ':'Source · ')+q.source.excerpt;}
+function selectResultTab(review,focus=false){
+ if(review&&!submitted)return;
+ for(const [id,selected] of [['tab-quiz',!review],['tab-review',review]]){$(id).setAttribute('aria-selected',String(selected));$(id).tabIndex=selected?0:-1;}
+ $('quiz-panel').hidden=review;$('missed-review-panel').hidden=!review;if(focus)$(review?'tab-review':'tab-quiz').focus();
+}
+function renderMissedReview(){
+ $('missed-review-list').replaceChildren();$('review-tabs').hidden=false;$('tab-review').textContent=`Review missed topics (${missedQuestions.length})`;$('copy-review').disabled=!missedQuestions.length;
+ $('review-summary').textContent=missedQuestions.length?`${missedQuestions.length} missed or partially correct question(s). Copy all correct answers and explanations with one click.`:'You earned full credit on every question in this round. No missed topics to review.';
+ for(const q of missedQuestions){
+  const card=el('article',undefined,'review-note');
+  card.append(el('h3','Correct answer: '+answerText(q)),el('p','Explanation: '+(q.explanation||'No explanation available.')));
+  $('missed-review-list').append(card);
+ }
+}
+function missedReviewText(){return missedQuestions.map(q=>'Correct answer: '+answerText(q)+'\nExplanation: '+(q.explanation||'No explanation available.')).join('\n\n');}
+async function copyMissedReview(){
+ if(!submitted||!missedQuestions.length)return;
+ const snapshot=missedQuestions,text=missedReviewText();$('copy-review').disabled=true;$('review-copy-text').hidden=true;$('review-copy-text').value='';status('copy-review-status','');
+ try{
+  if(!globalThis.navigator?.clipboard?.writeText)throw Error('Clipboard unavailable');
+  await navigator.clipboard.writeText(text);if(snapshot!==missedQuestions)return;status('copy-review-status','Copied all answers and explanations.');
+ }catch{
+  if(snapshot!==missedQuestions)return;
+  $('review-copy-text').value=text;$('review-copy-text').hidden=false;$('review-copy-text').focus();$('review-copy-text').select();status('copy-review-status','Automatic copying is unavailable. The notes are selected below. Press Ctrl+C or use Copy on your device.');
+ }finally{$('copy-review').disabled=!submitted||!missedQuestions.length;}
+}
+function startQuiz(quiz,title,text,model='',requestNote=''){fullQuiz=quiz;currentQuiz=quiz;questionHistory=[...quiz];quizSource=text;quizModel=model;quizRequestNote=requestNote;quizTitle=title;status('retake-status','');renderQuiz();}
+function renderQuiz(){
+ $('review-tabs').hidden=true;$('missed-review-list').replaceChildren();$('review-summary').textContent='';$('copy-review').disabled=true;status('copy-review-status','');$('review-copy-text').hidden=true;$('review-copy-text').value='';selectResultTab(false);
+ submitted=false;missedQuestions=[];$('retake-missed').hidden=true;$('questions').replaceChildren();$('result').hidden=true;$('check').disabled=false;$('check').textContent='Check my answers';$('quiz-title').textContent=quizTitle+(currentQuiz!==fullQuiz?' · New quiz: missed + new topics':'');$('quiz-meta').textContent=currentQuiz.length+' questions · '+currentQuiz.reduce((sum,q)=>sum+questionPoints(q),0)+' points · '+Object.keys(TYPE_NAMES).filter(type=>currentQuiz.some(q=>q.type===type)).map(type=>currentQuiz.filter(q=>q.type===type).length+' '+TYPE_NAMES[type]).join(' / ');
+ let group;
+ currentQuiz.forEach((q,i)=>{if(i===0||q.type!==currentQuiz[i-1].type){group=el('section',undefined,'question-group');const heading=el('h4',TYPE_NAMES[q.type]+' · '+currentQuiz.filter(item=>item.type===q.type).length+' questions','group-heading');heading.id='group-'+q.type;group.setAttribute('aria-labelledby',heading.id);group.append(heading);$('questions').append(group);}const card=el('div',undefined,'question'),top=el('div',undefined,'q-top');top.append(el('span','Question '+(i+1),'q-number'),el('span',TYPE_NAMES[q.type],'q-type'));card.append(top);const field=el('fieldset');field.append(el('legend',q.prompt));
+  if(q.options){const choices=el('div',undefined,'choices');q.options.forEach((option,j)=>{const label=el('label',undefined,'choice'),input=el('input');input.type='radio';input.name='q'+i;input.value=option;input.id=`q${i}-${j}`;label.append(input,el('span',option));choices.append(label);});field.append(choices);}
+  else if(q.type==='enumeration'){const help=el('p','One answer per box. Any order.','small enum-help');help.id='enum-help-'+i;field.append(help);const slots=el('div',undefined,'enum-answers');q.answer.forEach((answer,j)=>{const row=el('div',undefined,'enum-item'),label=el('label','Answer '+(j+1)+' of '+q.answer.length),input=el('input',undefined,'answer-input');input.type='text';input.id='answer-'+i+'-'+j;input.maxLength=5000;input.autocomplete='off';input.spellcheck=false;input.setAttribute('aria-describedby',help.id);label.htmlFor=input.id;row.append(label,input,el('span','________________________________________________','print-line'));slots.append(row);});field.append(slots);}
+  else{const label=el('label','Your answer','visually-hidden');label.htmlFor='answer-'+i;const input=el('input',undefined,'answer-input');input.id='answer-'+i;input.maxLength=5000;input.autocomplete='off';input.spellcheck=false;input.type='text';input.placeholder='Type the missing term…';field.append(label,input);}
+  card.append(field);const feedback=el('div',undefined,'feedback');feedback.id='feedback-'+i;feedback.hidden=true;card.append(feedback,el('div','Answer: '+answerText(q)+(q.explanation?' · '+q.explanation:''),'print-answer'));group.append(card);
+ });
+ $('empty').hidden=true;$('quiz').hidden=false;$('workspace-badge').textContent='Quiz ready';$('progress').max=currentQuiz.length;$('progress-total').textContent=currentQuiz.length+' questions';updateProgress();
+ setPracticeView(true);
+}
+async function readAIStream(response,onProgress){
+ const reader=response.body.getReader(),decoder=new TextDecoder();let pending='',completed=null;
+ function handle(line){if(!line.trim())return;const item=JSON.parse(line);if(item.event==='error')throw Error(item.error);if(item.event==='progress')onProgress(item.message);if(item.event==='complete')completed=item;}
+ try{while(true){const chunk=await reader.read();pending+=decoder.decode(chunk.value||new Uint8Array(),{stream:!chunk.done});let newline;while((newline=pending.indexOf('\n'))>=0){handle(pending.slice(0,newline));pending=pending.slice(newline+1);}if(chunk.done)break;}if(pending.trim())handle(pending);}
+ finally{reader.releaseLock();}
+ if(!completed)throw Error('The connection ended before the quiz was ready. Your previous quiz has been kept.');return completed;
+}
+async function generateQuiz(event,review=false){
+ event?.preventDefault();if(busy)return;
+ const statusId=review?'retake-status':'generation-status';
+ let succeeded=false,askedForNote=false;
+ try{
+  if(review&&(!submitted||!missedQuestions.length))return;
+  const text=review?quizSource:$('source-text').value.trim(),counts=review?Object.fromEntries(Object.keys(TYPE_NAMES).map(type=>[type,fullQuiz.filter(q=>q.type===type).length])):readCounts(),title=review?quizTitle:$('quiz-name').value.trim()||'My practice quiz';
+  if(text.length<80)throw Error('Upload a PDF or paste at least a few complete sentences of study notes.');
+  for(const type of Object.keys(TYPE_NAMES))if(!Number.isSafeInteger(counts[type])||counts[type]<0)throw Error(TYPE_NAMES[type]+': enter a whole number of 0 or more.');
+  const total=Object.values(counts).reduce((sum,n)=>sum+n,0);if(!Number.isSafeInteger(total)||total<1)throw Error('Choose at least one question and enter valid whole-number counts.');
+  if(location.protocol==='file:')throw Error('Run Start Quiz.cmd, enter your API key there, then open http://127.0.0.1:8795 to generate an AI quiz.');
+  setBusy(true);askedForNote=true;const requestNote=await askRequestNote(review,counts);if(requestNote===null){status(statusId,'Canceled before contacting the AI. Your current quiz has been kept.');return;}
+  quizRequestNote=requestNote;generationController=new AbortController();openLoading(review);$(review?'cancel-retake':'cancel-generation').hidden=false;status(statusId,'Connecting to your quiz server…');
+  const sessionResponse=await fetch('/api/session',{signal:generationController.signal});if(!sessionResponse.ok)throw Error('Open the app from the address printed by Start Quiz.cmd.');const session=await sessionResponse.json();
+  if(!session.ready)throw Error('No API key is configured. Restart using Start Quiz.cmd and enter your key privately.');
+  if(review&&!session.fullRetakes)throw Error('Restart the quiz server with your quiz launcher to enable full retakes with missed and new topics. Your current quiz has been kept.');
+  if(requestNote&&!session.requestNotes)throw Error('Restart the quiz server with your quiz launcher to enable request notes. Your current quiz has been kept.');
+  const focusCount=missedQuestions.length;
+  status(statusId,review?`Writing a full ${total}-question quiz: ${focusCount} about missed topics + ${total-focusCount} about other PDF topics. This uses your provider's quota…`:`Writing ${total} questions with ${session.providerName||'your API provider'}. This uses your provider's quota…`);
+  const request={text,counts,requestNote};if(session.provider==='openrouter'){if(!session.modelSelection)throw Error('Restart Start Quiz.cmd to enable OpenRouter model selection.');request.model=review&&quizModel?quizModel:$('openrouter-model').value||session.model;}if(review)request.review={focusQuestions:missedQuestions.map(q=>({type:q.type,prompt:q.prompt,answers:Array.isArray(q.answer)?q.answer:[q.answer],explanation:q.explanation||''})),previousQuestions:questionHistory.map(q=>({type:q.type,prompt:q.prompt}))};
+  const response=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json','X-Quiz-Token':session.token},body:JSON.stringify(request),signal:generationController.signal});
+  if(!response.ok){const failure=await response.json();throw Error(failure.error||'The local server could not generate the quiz.');}
+  const result=await readAIStream(response,message=>status(statusId,message));if(!Array.isArray(result.quiz)||result.quiz.length!==total)throw Error('The AI did not return your exact question count. Your previous quiz has been kept.');
+  if(review){currentQuiz=result.quiz;questionHistory.push(...result.quiz);renderQuiz();}else startQuiz(result.quiz,title,text,result.model,requestNote);
+  status(statusId,review?`Your full ${total}-question retake is ready, with your original counts and types.`:`Your AI quiz is ready. Answers and explanations appear after submission.`);succeeded=true;
+ }catch(error){status(statusId,error.name==='AbortError'?'Generation canceled. Requests already processed may still count against your provider quota or incur charges.':error instanceof TypeError?'Could not connect. Keep your PC awake and the quiz server running. For phone access, keep Tailscale connected on both devices, then refresh this page.':error.message,true);}
+ finally{generationController=null;closeLoading();$('cancel-generation').hidden=true;$('cancel-retake').hidden=true;setBusy(false);if(succeeded)$('quiz-title').focus();else if(askedForNote)$(review?'retake-missed':'generate').focus();}
+}
+async function loadPdf(file){
+ if(busy||!file)return;if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf'){status('file-status','Please choose a PDF file.',true);return;}if(file.size>25*1024*1024){status('file-status','This PDF exceeds 25 MB. Please use a smaller file.',true);return;}
+ setBusy(true);
+ let task;status('file-status','Loading PDF reader…');
+ try{
+  const pdfjs=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
+  task=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false});
+  let cancelPassword;const canceled=new Promise((resolve,reject)=>{cancelPassword=reject;});
+  task.onPassword=(updatePassword,reason)=>{const password=prompt(reason===pdfjs.PasswordResponses.INCORRECT_PASSWORD?'Incorrect password. Try again (Cancel to stop):':'This PDF is password-protected. Enter its password (Cancel to stop):');if(password===null){cancelPassword(Error('PDF loading canceled. Your previous study text has been kept.'));return;}updatePassword(password);};
+  const pdf=await Promise.race([task.promise,canceled]);if(pdf.numPages>200)throw Error('This PDF has more than 200 pages. Split it into smaller documents first.');
+  const pages=[];let emptyPages=0,totalLength=0;
+  for(let i=1;i<=pdf.numPages;i++){
+   status('file-status',`Reading page ${i} of ${pdf.numPages}…`);const page=await pdf.getPage(i),content=await page.getTextContent();let text='',lastY=null,lastEnd=null;
+   for(const item of content.items){if(typeof item.str!=='string')continue;const y=item.transform?.[5];if(lastY!==null&&y!==undefined&&Math.abs(y-lastY)>3&&!text.endsWith('\n'))text+='\n';else if(text&&!/\s$/.test(text)&&item.str&&!/^\s/.test(item.str)&&lastEnd!==null&&item.transform?.[4]>lastEnd+1)text+=' ';text+=item.str;if(item.hasEOL)text+='\n';lastY=y;lastEnd=(item.transform?.[4]||0)+(item.width||0);}
+   if(text.trim().length<15)emptyPages++;totalLength+=text.length;if(totalLength>500000)throw Error('The extracted text exceeds 500,000 characters. Use a shorter PDF.');pages.push(`[Page ${i}]\n${text.trim()}`);page.cleanup();
+  }
+  if(emptyPages===pdf.numPages)throw Error('No usable text was found. This may be a scanned PDF. Run OCR on it first or paste your study text below.');
+  $('source-text').value=pages.join('\n\n');countWords();$('source-details').open=true;if($('quiz-name').value==='My practice quiz')$('quiz-name').value=file.name.replace(/\.pdf$/i,'').slice(0,100);
+  status('file-status',`${file.name} · ${pdf.numPages} page${pdf.numPages===1?'':'s'} loaded.`+(emptyPages?` ${emptyPages} page(s) contained little or no text; their image content is not included. Use OCR to include it.`:''));
+ }catch(error){const message=error.name==='PasswordException'?'Unable to unlock this PDF. Please check its password.':error.name==='InvalidPDFException'?'This file could not be read as a PDF. Choose a valid PDF.':/fetch|import|network|worker/i.test(error.message)?'The PDF reader could not load. Check your internet connection and try again, or paste your notes below.':error.message;status('file-status',message||'Could not read this PDF. Try a different file or paste its text.',true);$('source-details').open=true;}
+ finally{try{if(task)await task.destroy();}catch{}setBusy(false);$('pdf-file').value='';}
+}
+function checkAnswers(event){event.preventDefault();if(submitted||busy)return;const missing=currentQuiz.filter((q,i)=>!isResponseComplete(getResponse(i))).length;if(missing&&!confirm(`${missing} question(s) are blank or incomplete. Submit for grading anyway?`))return;
+ let score=0,totalPoints=0;missedQuestions=[];currentQuiz.forEach((q,i)=>{const response=getResponse(i),g=grade(q,response),correct=g.points===g.maxPoints;score+=g.points;totalPoints+=g.maxPoints;if(!correct)missedQuestions.push(q);const feedback=$('feedback-'+i);feedback.replaceChildren();feedback.classList.toggle('wrong',!correct);feedback.append(el('strong',correct?'Correct':g.points>0?'Partly correct':'Review this one'),el('p','Answer: '+answerText(q)));if(q.type==='enumeration')feedback.append(el('p',`${g.matched} of ${g.total} items matched · ${g.points} / ${g.maxPoints} points`));if(q.explanation)feedback.append(el('p',q.explanation));feedback.append(el('p',sourceNote(q),'source'));feedback.hidden=false;});
+ submitted=true;document.querySelectorAll('#answers input,#answers textarea').forEach(n=>n.disabled=true);$('check').disabled=true;$('check').textContent='Answers checked';$('retake-missed').hidden=missedQuestions.length===0;$('retake-missed').textContent=`Retake missed + new topics (${fullQuiz.length} questions)`;$('result').replaceChildren(el('strong',`${Math.round(score/totalPoints*100)}% · ${score} / ${totalPoints} points`),el('p','Review the answers and explanations below. Each correct enumeration item earns 1 point.'));$('result').hidden=false;$('workspace-badge').textContent='Review time';$('result').focus();
+ renderMissedReview();
+}
+$('settings').addEventListener('submit',generateQuiz);$('answers').addEventListener('submit',checkAnswers);$('answers').addEventListener('input',updateProgress);$('source-text').addEventListener('input',countWords);$('sample').addEventListener('click',useSample);
+$('try-example').addEventListener('click',()=>{if(useSample()){setCounts(1);startQuiz(DEMO,'Sample biology quiz',SAMPLE);status('generation-status','Sample quiz loaded. No API call was made.');$('quiz-title').focus();}});$('all-types').addEventListener('click',()=>setCounts(2));$('one-each').addEventListener('click',()=>setCounts(1));$('pdf-file').addEventListener('change',event=>loadPdf(event.target.files[0]));
+$('cancel-generation').addEventListener('click',()=>generationController?.abort());
+$('cancel-retake').addEventListener('click',()=>generationController?.abort());
+$('cancel-loading').addEventListener('click',()=>generationController?.abort());
+$('generation-dialog').addEventListener('cancel',event=>{event.preventDefault();generationController?.abort();});
+$('edit-setup').addEventListener('click',()=>{if(busy)return;setPracticeView(false);$('settings-heading').focus();});
+$('copy-review').addEventListener('click',copyMissedReview);
+$('request-form').addEventListener('submit',event=>{event.preventDefault();const note=$('request-note').value;if(note.length>2000){status('request-error','Keep the request note within 2,000 characters.',true);return;}finishRequestNote(note.trim());});
+$('cancel-request').addEventListener('click',()=>finishRequestNote(null));
+$('request-dialog').addEventListener('cancel',event=>{event.preventDefault();finishRequestNote(null);});
+$('refresh-models').addEventListener('click',loadOpenRouterModels);
+$('openrouter-model').addEventListener('change',updateModelCost);
+for(const id of ['tab-quiz','tab-review']){
+ $(id).addEventListener('click',()=>selectResultTab(id==='tab-review'));
+ $(id).addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();selectResultTab(event.key==='Home'?false:event.key==='End'?true:id==='tab-quiz',true);});
+}
+document.querySelectorAll('[name="type-count"]').forEach(input=>{input.addEventListener('input',()=>{if(input.value.trim()!==''&&Number(input.value)===0)$('enable-'+input.dataset.type).checked=false;updateCounts();});$('enable-'+input.dataset.type).addEventListener('change',()=>{if($('enable-'+input.dataset.type).checked&&!(Number(input.value)>0))input.value=input.dataset.lastCount||'2';updateCounts();});});updateCounts();
+for(const eventName of ['dragenter','dragover'])$('drop').addEventListener(eventName,event=>{event.preventDefault();if(!busy)$('drop').classList.add('drag');});for(const eventName of ['dragleave','drop'])$('drop').addEventListener(eventName,event=>{event.preventDefault();$('drop').classList.remove('drag');});
+$('drop').addEventListener('drop',event=>{if(event.dataTransfer.files.length>1){status('file-status','Please add one PDF at a time.',true);return;}loadPdf(event.dataTransfer.files[0]);});window.addEventListener('dragover',event=>event.preventDefault());window.addEventListener('drop',event=>event.preventDefault());
+$('retry').addEventListener('click',()=>{if(busy)return;if(!submitted&&currentQuiz.some((q,i)=>hasResponse(getResponse(i)))&&!confirm('Clear your current answers and retake the full quiz?'))return;currentQuiz=fullQuiz;status('retake-status','');renderQuiz();$('quiz-title').focus();});
+$('retake-missed').addEventListener('click',()=>generateQuiz(null,true));
+$('print').addEventListener('click',()=>{document.body.classList.toggle('with-key',$('include-key').checked);window.print();});
+$('download').addEventListener('click',()=>{let text=quizTitle+'\n'+'='.repeat(40)+'\n\n';currentQuiz.forEach((q,i)=>{if(i===0||q.type!==currentQuiz[i-1].type)text+=TYPE_NAMES[q.type].toUpperCase()+'\n'+'-'.repeat(30)+'\n\n';text+=`${i+1}. [${TYPE_NAMES[q.type]}] ${q.prompt}\n`;if(q.options)q.options.forEach((o,j)=>text+=`   ${String.fromCharCode(65+j)}. ${o}\n`);else if(q.type==='enumeration')q.answer.forEach((answer,j)=>text+=`   Answer ${j+1}: ______________________________\n`);else text+='   Answer: ______________________________\n';text+='\n';});text+='\nANSWER KEY\n'+'='.repeat(40)+'\n\n';currentQuiz.forEach((q,i)=>{text+=`${i+1}. ${answerText(q)}\n   ${q.explanation||''}\n   ${sourceNote(q)}\n\n`;});const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),a=el('a');a.href=url;a.download='practice-quiz-with-key.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+loadProviderSettings();
+</script>
+</body>
+</html>
