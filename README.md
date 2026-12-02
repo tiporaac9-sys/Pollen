@@ -8,7 +8,7 @@ The Windows app includes a monochrome interface, ASCII-art icons, flexible quiz 
 
 ## Install on Windows
 
-1. Download the file ending in **-Setup.exe** from [GitHub Releases](https://github.com/tiporaac9-sys/pdf-to-quiz/releases), or use the latest installer in the local `release` folder.
+1. Download the file ending in **-Setup.exe** from [GitHub Releases](https://github.com/tiporaac9-sys/Pollen/releases), or use the latest installer in the local `release` folder.
 2. Run the installer and follow the prompts. It creates desktop and Start menu shortcuts.
 3. Open **Pollen**, then select **AI settings**.
 4. Choose NVIDIA NIM, OpenAI, OpenCode, or OpenRouter. Enter your API key and model ID. Check **Remember on this PC** to save them with Windows encryption.
