@@ -26,7 +26,7 @@ function setWorking(value) {
   working = value;
   for (const input of document.querySelectorAll('input,select,button')) input.disabled = value;
   if (!value) { $('remember').disabled = !state.encryptionAvailable; $('forget').disabled = !state.providers.find(item => item.id === $('provider').value).hasKey; }
-  $('save').textContent = value ? 'Opening your quiz...' : 'Save & open quiz';
+  $('save').textContent = value ? 'Opening your study space...' : 'Save & open study';
 }
 $('provider').addEventListener('change', updateProvider);
 $('get-key').addEventListener('click', () => window.quizSettings.openKeyPage($('provider').value));

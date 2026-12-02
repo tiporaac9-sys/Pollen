@@ -9,12 +9,12 @@
 </head>
 <body>
 <main>
-  <div class="brand"><span aria-hidden="true">Q</span>Topic to Test</div>
+  <div class="brand"><img class="brand-icon" src="../assets/app-and-lesson.png" alt="" aria-hidden="true">Topic to Test</div>
   <h1>Ready when you are.</h1>
   <p class="intro">Connect your AI provider once. Your key and model will be ready next time you open the app.</p>
   <form id="settings-form">
     <label for="provider">AI provider</label>
-    <select id="provider" required></select>
+    <div class="select-wrap"><select id="provider" required></select><span aria-hidden="true">[v]</span></div>
     <p id="provider-note" class="hint"></p>
     <div class="label-row"><label for="api-key">API key</label><button type="button" class="text-button" id="get-key">Get a key</button></div>
     <input id="api-key" type="password" autocomplete="off" spellcheck="false" maxlength="4096" placeholder="Paste your provider's API key">
@@ -23,10 +23,10 @@
     <input id="model" type="text" autocomplete="off" spellcheck="false" maxlength="200" required aria-describedby="model-hint">
     <p id="model-hint" class="hint"></p>
     <label class="remember"><input type="checkbox" id="remember" checked><span>Remember on this PC<span class="hint block">Protected by Windows encryption.</span></span></label>
-    <p id="session-note" class="notice">Saving starts a new quiz session. Print, download, or copy your current work first.</p>
+    <p id="session-note" class="notice">Saving starts a new study session. Print, download, or copy your current work first.</p>
     <p id="status" role="status" aria-live="polite"></p>
-    <button class="primary" id="save" type="submit">Save &amp; open quiz</button>
-    <div class="actions"><button type="button" id="close">Back to quiz</button><button type="button" class="text-button" id="forget" disabled>Forget this provider</button></div>
+    <button class="primary" id="save" type="submit">Save &amp; open study</button>
+    <div class="actions"><button type="button" id="close">Back to PDF</button><button type="button" class="text-button" id="forget" disabled>Forget this provider</button></div>
   </form>
   <p class="footnote">AI generation needs internet and uses your provider's quota. The sample quiz works without a key.</p>
 </main>

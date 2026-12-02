@@ -1,14 +1,14 @@
 {
   "name": "topic-to-test",
   "productName": "Topic to Test",
-  "version": "1.0.0",
+  "version": "1.1.2",
   "private": true,
   "description": "Turn PDF study notes into personalized AI practice quizzes.",
   "author": "Topic to Test contributors",
   "main": "desktop/main.cjs",
   "scripts": {
     "start": "electron .",
-    "test": "node verify.cjs && node --test desktop/desktop.test.cjs",
+    "test": "node verify.cjs && node --test desktop/desktop.test.cjs desktop/study.test.cjs",
     "test:desktop": "node --test desktop/desktop.test.cjs",
     "test:ui": "node desktop/run-smoke.cjs",
     "build:win": "electron-builder --win nsis portable --x64",
@@ -24,11 +24,33 @@
   "build": {
     "appId": "app.topictotest.desktop",
     "productName": "Topic to Test",
-    "directories": { "output": "release", "buildResources": "desktop/assets" },
-    "files": ["desktop/**", "!desktop/*.test.cjs", "!desktop/smoke.cjs", "!desktop/run-smoke.cjs", "server.cjs", "phone.cjs", "pdf-quiz.html", "package.json"],
+    "directories": {
+      "output": "release",
+      "buildResources": "desktop/assets"
+    },
+    "files": [
+      "desktop/**",
+      "!desktop/*.test.cjs",
+      "!desktop/smoke.cjs",
+      "!desktop/run-smoke.cjs",
+      "assets/**",
+      "server.cjs",
+      "phone.cjs",
+      "pdf-quiz.html",
+      "app.css",
+      "study-ui.js",
+      "package.json"
+    ],
     "asar": true,
     "npmRebuild": false,
-    "win": { "icon": "desktop/assets/icon.ico", "target": ["nsis", "portable"], "signExecutable": false },
+    "win": {
+      "icon": "desktop/assets/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signExecutable": false
+    },
     "nsis": {
       "artifactName": "Topic-to-Test-${version}-Setup.${ext}",
       "oneClick": false,
@@ -38,6 +60,8 @@
       "createStartMenuShortcut": true,
       "deleteAppDataOnUninstall": false
     },
-    "portable": { "artifactName": "Topic-to-Test-${version}-Portable.${ext}" }
+    "portable": {
+      "artifactName": "Topic-to-Test-${version}-Portable.${ext}"
+    }
   }
 }

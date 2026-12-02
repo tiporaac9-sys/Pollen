@@ -41,7 +41,7 @@ function openSettings() {
   settingsWindow = new BrowserWindow({
     title: 'AI settings - Topic to Test', parent: mainWindow, modal: true, width: 580, height: 790,
     minWidth: 440, minHeight: 580, show: false, autoHideMenuBar: true,
-    backgroundColor: '#eef5f6', icon: path.join(__dirname, 'assets/icon.ico'),
+    backgroundColor: '#fafafa', icon: path.join(__dirname, 'assets/icon.ico'),
     webPreferences: { preload: path.join(__dirname, 'settings-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webviewTag: false, devTools: !app.isPackaged },
   });
   settingsWindow.setMenu(null);
@@ -117,30 +117,39 @@ else {
     try { saved = await store.load(); profiles = structuredClone(saved.providers); } catch (error) { startupError = error.message; }
     mainWindow = new BrowserWindow({
       title: 'Topic to Test', width: 1260, height: 880, minWidth: 800, minHeight: 600,
-      show: false, backgroundColor: '#eef5f6', icon: path.join(__dirname, 'assets/icon.ico'),
+      show: false, backgroundColor: '#fafafa', icon: path.join(__dirname, 'assets/icon.ico'),
       webPreferences: { preload: path.join(__dirname, 'quiz-preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webviewTag: false, devTools: !app.isPackaged },
     });
     secureWindow(mainWindow, url => url === currentOrigin + '/' || url === currentOrigin + '/pdf-quiz.html');
     mainWindow.webContents.on('will-prevent-unload', event => {
-      const choice = dialog.showMessageBoxSync(settingsWindow || mainWindow, { type: 'question', buttons: ['Leave quiz', 'Keep studying'], defaultId: 1, cancelId: 1, title: 'Leave this quiz?', message: 'Your current notes and quiz are kept in memory.', detail: 'Print, download, or copy anything you want to keep before leaving.' });
+      const choice = dialog.showMessageBoxSync(settingsWindow || mainWindow, { type: 'question', buttons: ['Leave study', 'Keep studying'], defaultId: 1, cancelId: 1, title: 'Leave this study session?', message: 'Your current study material is kept in memory.', detail: 'Print, download, or copy anything you want to keep before leaving.' });
       if (choice === 0) event.preventDefault();
     });
     session.defaultSession.setPermissionRequestHandler((contents, permission, callback) => callback(contents === mainWindow.webContents && permission === 'clipboard-sanitized-write'));
     session.defaultSession.setPermissionCheckHandler((contents, permission) => contents === mainWindow.webContents && permission === 'clipboard-sanitized-write');
     session.defaultSession.on('will-download', (event, item, contents) => {
       if (contents !== mainWindow.webContents || !item.getURL().startsWith('blob:' + currentOrigin + '/')) { event.preventDefault(); return; }
-      item.setSaveDialogOptions({ title: 'Save quiz and answer key' });
+      item.setSaveDialogOptions({ title: 'Save study material' });
     });
-    Menu.setApplicationMenu(Menu.buildFromTemplate([
-      { label: 'File', submenu: [{ label: 'AI settings', accelerator: 'Ctrl+,', click: openSettings }, { type: 'separator' }, { role: 'quit', label: 'Exit' }] },
-      { role: 'editMenu' }, { label: 'View', submenu: [{ role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { role: 'togglefullscreen' }] },
-      { label: 'Help', submenu: [{ label: 'About Topic to Test', click: () => dialog.showMessageBox(mainWindow, { title: 'Topic to Test', message: 'Topic to Test ' + app.getVersion(), detail: 'PDF practice quizzes with your chosen AI provider. API keys stay on this PC. Generation requires internet and your provider account.' }) }] },
-    ]));
+    Menu.setApplicationMenu(null);
+    mainWindow.setMenu(null);
+    // Keep useful keyboard commands available without displaying a menu bar.
+    mainWindow.webContents.on('before-input-event', (event, input) => {
+      if (input.type !== 'keyDown') return;
+      if (input.key === 'F11') { event.preventDefault(); mainWindow.setFullScreen(!mainWindow.isFullScreen()); return; }
+      if (!input.control || input.alt) return;
+      if (input.key === ',') { event.preventDefault(); openSettings(); }
+      else if (['+', '=', '-', '0'].includes(input.key)) {
+        event.preventDefault();
+        const level = mainWindow.webContents.getZoomLevel();
+        mainWindow.webContents.setZoomLevel(input.key === '0' ? 0 : Math.max(-3, Math.min(5, level + (input.key === '-' ? -1 : 1))));
+      }
+    });
     registerIPC();
     const provider = saved.selectedProvider;
     await startSession(provider, profiles[provider] || { apiKey: '', model: PROVIDERS[provider].model || 'minimax-m2.7' });
     mainWindow.show();
-    if (!profiles[provider] || startupError) openSettings();
+    // Start at the PDF drop zone. Settings remain available from the header or Ctrl+,.
   }).catch(() => { dialog.showErrorBox('Topic to Test could not start', 'Close the app and try again. If it continues, reinstall Topic to Test.'); app.quit(); });
   app.on('window-all-closed', () => app.quit());
   app.on('will-quit', () => closeServer(currentServer));

@@ -7,7 +7,7 @@ const { createQuizServer, generateAI, validateModel, validateRequest, validateQu
 const { validatePhoneAccess, startPhoneSharing, stopPhoneSharing } = require('./phone.cjs');
 
 const html = fs.readFileSync(__dirname + '/pdf-quiz.html', 'utf8');
-const script = html.slice(html.indexOf('<script>') + 8, html.indexOf('</script>'));
+const script = html.slice(html.indexOf('<script>') + 8, html.indexOf('</script>')) + '\n' + fs.readFileSync(__dirname + '/study-ui.js', 'utf8');
 new vm.Script(script);
 const core = vm.createContext({ Intl });
 vm.runInContext(script.split('// UI:')[0] + ';globalThis.e={grade,hasResponse,isResponseComplete,SAMPLE,DEMO};', core);
@@ -753,7 +753,7 @@ async function main() {
     const page = await fetch(base); assert.equal(page.status, 200); assert.ok((await page.text()).includes('Generate my AI quiz'));
     assert.equal(page.headers.get('cache-control'), 'no-store');
     const session = await (await fetch(base + '/api/session')).json(); assert.equal(session.ready, true); assert.ok(!JSON.stringify(session).includes(fakeKey));
-    assert.equal(session.build, '2026-12-01-request-notes-v11', 'The running build can be distinguished from stale server processes');
+    assert.equal(session.build, '2026-12-02-study-modes-v12', 'The running build can be distinguished from stale server processes');
     assert.equal(session.requestNotes, true);
     assert.equal(session.fullRetakes, true);
     assert.equal(session.phoneAccess, false);
