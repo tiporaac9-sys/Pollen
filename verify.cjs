@@ -902,7 +902,9 @@ async function main() {
     const phoneCommand = fs.readFileSync(__dirname + '/Phone Access.ps1', 'utf8');
     const encodedPhone = Buffer.from(phoneCommand).toString('base64');
     require('node:child_process').execFileSync('powershell.exe', ['-NoProfile', '-Command', `[void][scriptblock]::Create([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${encodedPhone}')))`], { windowsHide: true, stdio: 'pipe' });
-    const encoded = Buffer.from(command).toString('base64');
+    // Let fixture failures report their cause instead of the launcher's generic UI error.
+    const testCommand = command.replace("Write-Host 'Could not start. Check Node.js, the selected model, and your key input, then try again.'", 'throw');
+    const encoded = Buffer.from(testCommand).toString('base64');
     require('node:child_process').execFileSync('powershell.exe', ['-NoProfile', '-Command', `[void][scriptblock]::Create([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${encoded}')))`], { windowsHide: true, stdio: 'pipe' });
     const path = require('node:path');
     const tempBase = path.resolve(require('node:os').tmpdir());
@@ -914,6 +916,9 @@ async function main() {
     function runSetup(provider, entries, options = {}) {
       const fixtures = Buffer.from(JSON.stringify(entries)).toString('base64');
       const setup = `
+# This execution host can pre-load duplicate ACL type data. Reset only this test child.
+Remove-TypeData -TypeName System.Security.AccessControl.ObjectSecurity -ErrorAction SilentlyContinue
+Import-Module Microsoft.PowerShell.Security -ErrorAction Stop
 $global:quizTestInputs = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${fixtures}')) | ConvertFrom-Json
 $global:quizTestIndex = 0
 function global:Read-Host {
@@ -970,6 +975,8 @@ function global:node {
       }
       const encryptionProbe = require('node:child_process').spawnSync('powershell.exe', ['-NoProfile', '-Command', `
 $ErrorActionPreference = 'Stop'
+Remove-TypeData -TypeName System.Security.AccessControl.ObjectSecurity -ErrorAction SilentlyContinue
+Import-Module Microsoft.PowerShell.Security -ErrorAction Stop
 try {
     $value = ConvertTo-SecureString 'dummy-quiz-encryption-probe' -AsPlainText -Force
     try { $null = ConvertFrom-SecureString $value } finally { $value.Dispose() }
@@ -989,7 +996,8 @@ try {
         const output = runSetup(provider, entries);
         if (canEncrypt) {
           assert.match(output, /Remembered securely/);
-          const contents = fs.readFileSync(path.join(settingsDir, provider + '.xml'), 'utf8');
+          const xmlBytes = fs.readFileSync(path.join(settingsDir, provider + '.xml'));
+          const contents = xmlBytes.toString(xmlBytes[0] === 0xff && xmlBytes[1] === 0xfe ? 'utf16le' : 'utf8');
           assert.ok(!contents.includes(fakeKey), 'The persisted file must not contain the plaintext key');
           assert.match(contents, /<SS N="ApiKey">[a-f0-9]+<\/SS>/i, 'Windows serializes a DPAPI-encrypted SecureString');
           assert.match(runSetup(provider, []), /Using your remembered API key/, 'A separate process reuses the saved key and model without prompts');

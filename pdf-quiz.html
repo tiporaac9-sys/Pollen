@@ -16,7 +16,7 @@
 </style>
 </head>
 <body>
-<header><nav aria-label="Brand"><div class="brand"><span class="logo" aria-hidden="true">Q</span>Topic to Test</div><span class="privacy">AI-written quizzes · Your API key stays on your PC</span></nav></header>
+<header><nav aria-label="Brand"><div class="brand"><span class="logo" aria-hidden="true">Q</span>Topic to Test</div><span class="privacy">AI-written quizzes · Your API key stays on your PC</span><button id="desktop-settings" type="button" hidden>AI settings</button></nav></header>
 <main>
 <div class="hero" id="hero"><p class="eyebrow">PDF Quiz Studio</p><h1>Your notes. Your next quiz.</h1><p class="intro">Turn study material into a little more confidence. Upload your PDF, choose how you want to practice, and put your knowledge to the test.</p></div>
 <div class="layout" id="page-layout"><div class="setup" id="setup-panel">
@@ -24,7 +24,7 @@
 <div id="drop" class="drop"><span class="file-icon" aria-hidden="true">▤</span><strong>Drop your PDF here</strong><p class="small">Text-based PDFs · Up to 25 MB / 200 pages</p><label class="file-button">Choose PDF<input class="visually-hidden" type="file" id="pdf-file" accept=".pdf,application/pdf"></label></div>
 <p id="file-status" class="status" role="status" aria-live="polite"></p>
 <details id="source-details"><summary>Review text or paste your own notes</summary><p class="small">Check the extracted text before generating. For scanned PDFs, use OCR first or paste the text here. English notes work best.</p><label class="text-label" for="source-text">Study text</label><textarea id="source-text" maxlength="500000" placeholder="Photosynthesis is the process by which plants convert sunlight into chemical energy.&#10;&#10;The states of matter include solid, liquid, and gas."></textarea><div class="text-tools"><span id="text-count" class="small">0 words</span><button id="sample" type="button">Use sample notes</button></div></details>
-<p class="small">PDF text is extracted on this device. When you generate a quiz, that text is sent through your local server to your selected provider: NVIDIA NIM, OpenAI, OpenCode Console, or OpenRouter. Internet access is also needed to load the PDF reader.</p></section>
+<p class="small" id="reader-info">PDF text is extracted on this device. When you generate a quiz, that text is sent through your local server to your selected provider: NVIDIA NIM, OpenAI, OpenCode Console, or OpenRouter. Internet access is also needed to load the PDF reader.</p></section>
 <section class="card" aria-labelledby="settings-heading"><div class="section-head"><span class="step" aria-hidden="true">2</span><h2 id="settings-heading" tabindex="-1">Make it your kind of quiz</h2></div>
 <form id="settings"><div class="field-row"><div><label class="field" for="quiz-name">Quiz title</label><input type="text" id="quiz-name" value="My practice quiz" maxlength="100"></div><div><label class="field" for="count">Total</label><output id="count" class="total-count" for="count-identification count-truefalse count-enumeration count-multiple" aria-live="polite">8</output></div></div>
 <div id="openrouter-settings" class="model-settings" hidden><label class="field" for="openrouter-model">OpenRouter model</label><div class="model-row"><select id="openrouter-model" aria-describedby="model-cost-note model-status"><option value="openrouter/free">Free router · automatic free model</option></select><button type="button" id="refresh-models">Refresh models</button></div><p id="model-cost-note" class="small">The free router uses available free models. Paid models use OpenRouter credits.</p><p id="model-status" class="status" role="status" aria-live="polite"></p></div>
@@ -36,7 +36,7 @@
 </div></fieldset><div class="presets"><button type="button" id="all-types">2 of each (8)</button><button type="button" id="one-each">One of each (4)</button></div>
 <p class="small" id="count-help">Check the question types you want, then set their counts. Uncheck a type to leave it out; its count is remembered. Questions are grouped by type. Larger quizzes are written in batches; the notes must contain enough material to support your counts.</p>
 <button class="primary generate" id="generate" type="submit">Generate my AI quiz</button><button type="button" id="cancel-generation" hidden>Cancel generation</button><p id="generation-status" class="status" role="status" aria-live="polite"></p>
-<p class="notice">AI reads your PDF text and creates questions for your selected types and counts, with answers and explanations. Exact source quotes are optional and do not block your quiz. Review AI-generated answers against your notes. Start <strong>Start Quiz.cmd</strong>: choose <strong>1 for NVIDIA NIM</strong>, <strong>2 for OpenAI</strong>, <strong>3 for OpenCode Console</strong>, or <strong>4 for OpenRouter</strong>. Keep that window open. For OpenRouter, select a model above; free models have usage limits and paid models use credits. OpenCode Console requires API credits and an accessible model.</p></form></section></div>
+<p class="notice" id="startup-notice">AI reads your PDF text and creates questions for your selected types and counts, with answers and explanations. Exact source quotes are optional and do not block your quiz. Review AI-generated answers against your notes. Start <strong>Start Quiz.cmd</strong>: choose <strong>1 for NVIDIA NIM</strong>, <strong>2 for OpenAI</strong>, <strong>3 for OpenCode Console</strong>, or <strong>4 for OpenRouter</strong>. Keep that window open. For OpenRouter, select a model above; free models have usage limits and paid models use credits. OpenCode Console requires API credits and an accessible model.</p></form></section></div>
 <section class="card workspace" aria-labelledby="workspace-heading"><div class="workspace-head"><h2 id="workspace-heading">Your practice space</h2><span class="badge" id="workspace-badge">Ready when you are</span><button type="button" id="edit-setup" hidden>Quiz settings</button></div>
 <div id="empty" class="empty"><div class="empty-art" aria-hidden="true"><span></span><span></span><span></span><span></span></div><h3>A fresh quiz starts here</h3><p>Add your notes and choose your question types. Your quiz and answer review will appear right here.</p><button type="button" class="example" id="try-example">Try a sample quiz (no API call)</button></div>
 <div id="quiz" hidden><h3 class="quiz-title" id="quiz-title" tabindex="-1"></h3><p class="small quiz-meta" id="quiz-meta"></p>
@@ -52,6 +52,7 @@
 <footer id="page-footer">This app keeps your notes and quiz in memory. Print or download to keep a copy. AI generation sends study text to your selected API provider and uses that account's quota.</footer>
 <dialog id="generation-dialog" class="loading-dialog" aria-labelledby="loading-title" aria-describedby="loading-message loading-quota"><div class="loading-spinner" aria-hidden="true"></div><h2 id="loading-title">Creating your quiz</h2><p id="loading-message" class="status" role="status" aria-live="polite">Connecting to your AI provider…</p><p id="loading-quota" class="small">Please keep this page open. AI generation uses your provider's quota or credits.</p><button id="cancel-loading" type="button" autofocus>Cancel generation</button></dialog>
 <dialog id="request-dialog" class="loading-dialog request-dialog" aria-labelledby="request-title" aria-describedby="request-summary request-help"><form id="request-form"><h2 id="request-title">Any requests for this quiz?</h2><p id="request-summary" class="small"></p><label class="field" for="request-note">Request note (optional)</label><textarea id="request-note" maxlength="2000" rows="5" placeholder="Focus on requirements engineering and UML use case diagrams. Prioritize pages 4–8 and include practical examples." aria-describedby="request-help" autofocus></textarea><p id="request-help" class="small">Mention the PDF sections, pages, or topics to emphasize. Leave blank to use the usual coverage. Up to 2,000 characters.</p><p id="request-error" class="status" role="alert"></p><div class="request-actions"><button type="button" id="cancel-request">Cancel</button><button type="submit" id="confirm-request" class="primary">Generate quiz</button></div></form></dialog>
+<dialog id="pdf-password-dialog" class="loading-dialog request-dialog" aria-labelledby="pdf-password-title"><form id="pdf-password-form"><h2 id="pdf-password-title">Unlock your PDF</h2><p id="pdf-password-message" class="small"></p><label class="field" for="pdf-password">PDF password</label><input id="pdf-password" type="password" autocomplete="off" autofocus><div class="request-actions"><button type="button" id="cancel-pdf-password">Cancel</button><button type="submit" class="primary">Unlock PDF</button></div></form></dialog>
 <script>
 'use strict';
 // Local scoring and a fixed demo. Real questions are generated by the local AI backend.
@@ -145,6 +146,9 @@ function hasResponse(response){return (Array.isArray(response)?response:[respons
 function isResponseComplete(response){return (Array.isArray(response)?response:[response]).every(value=>value.trim());}
 // UI: untrusted document text is always rendered as text, never as HTML.
 const $=id=>document.getElementById(id);let currentQuiz=[],fullQuiz=[],missedQuestions=[],questionHistory=[],quizSource='',quizModel='',quizRequestNote='',quizTitle='',submitted=false,busy=false,generationController=null,requestResolver=null,modelCatalogLoading=false,routerDefaultModel='openrouter/free',routerModels=[];
+let pdfPasswordResolver=null;
+function askPdfPassword(incorrect){$('pdf-password-message').textContent=incorrect?'Incorrect password. Try again or cancel to keep your previous notes.':'This PDF is password-protected. Enter its password to read the text.';$('pdf-password').value='';return new Promise(resolve=>{pdfPasswordResolver=resolve;$('pdf-password-dialog').showModal();});}
+function finishPdfPassword(value){const resolve=pdfPasswordResolver;pdfPasswordResolver=null;$('pdf-password').value='';if($('pdf-password-dialog').open)$('pdf-password-dialog').close();resolve?.(value);}
 function el(tag,text,className){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(className)n.className=className;return n;}
 function status(id,text,error=false){$(id).textContent=text;$(id).classList.toggle('error',error);if(['generation-status','retake-status'].includes(id)&&$('generation-dialog').open)$('loading-message').textContent=text;}
 function setPracticeView(active){$('setup-panel').hidden=active;$('hero').hidden=active;$('page-footer').hidden=active;$('page-layout').classList.toggle('practice-only',active);$('edit-setup').hidden=!active;}
@@ -171,7 +175,7 @@ async function loadOpenRouterModels(){
   if(!routerModels.some(item=>item.id===routerDefaultModel)){const option=el('option','Configured model (check pricing) · '+routerDefaultModel);option.value=routerDefaultModel;$('openrouter-model').append(option);}
   const preferred=selected||routerDefaultModel;
   $('openrouter-model').value=[...routerModels.map(item=>item.id),routerDefaultModel].includes(preferred)?preferred:routerDefaultModel;
-  status('model-status',`${routerModels.length} models loaded. Starts with the model selected in Start Quiz.cmd; you can switch for this session.`);
+  status('model-status',`${routerModels.length} models loaded. Starts with the model selected in ${window.quizDesktop?'AI settings':'Start Quiz.cmd'}; you can switch for this session.`);
  }catch(error){status('model-status',error instanceof TypeError?'Could not load the model list. Keep the quiz server running and try Refresh models.':error.message,true);}
  finally{modelCatalogLoading=false;$('refresh-models').disabled=busy;$('openrouter-model').disabled=busy;updateModelCost();}
 }
@@ -252,7 +256,7 @@ async function generateQuiz(event,review=false){
   setBusy(true);askedForNote=true;const requestNote=await askRequestNote(review,counts);if(requestNote===null){status(statusId,'Canceled before contacting the AI. Your current quiz has been kept.');return;}
   quizRequestNote=requestNote;generationController=new AbortController();openLoading(review);$(review?'cancel-retake':'cancel-generation').hidden=false;status(statusId,'Connecting to your quiz server…');
   const sessionResponse=await fetch('/api/session',{signal:generationController.signal});if(!sessionResponse.ok)throw Error('Open the app from the address printed by Start Quiz.cmd.');const session=await sessionResponse.json();
-  if(!session.ready)throw Error('No API key is configured. Restart using Start Quiz.cmd and enter your key privately.');
+  if(!session.ready)throw Error(window.quizDesktop?'Open AI settings to add your provider key. You can also try the sample quiz without a key.':'No API key is configured. Restart using Start Quiz.cmd and enter your key privately.');
   if(review&&!session.fullRetakes)throw Error('Restart the quiz server with your quiz launcher to enable full retakes with missed and new topics. Your current quiz has been kept.');
   if(requestNote&&!session.requestNotes)throw Error('Restart the quiz server with your quiz launcher to enable request notes. Your current quiz has been kept.');
   const focusCount=missedQuestions.length;
@@ -271,10 +275,10 @@ async function loadPdf(file){
  setBusy(true);
  let task;status('file-status','Loading PDF reader…');
  try{
-  const pdfjs=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
-  task=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false});
+  const local=Boolean(window.quizDesktop),pdfjs=await import(local?'/pdfjs/build/pdf.mjs':'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc=local?'/pdfjs/build/pdf.worker.mjs':'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
+  task=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,...(local?{cMapUrl:'/pdfjs/cmaps/',cMapPacked:true,standardFontDataUrl:'/pdfjs/standard_fonts/',wasmUrl:'/pdfjs/wasm/'}:{})});
   let cancelPassword;const canceled=new Promise((resolve,reject)=>{cancelPassword=reject;});
-  task.onPassword=(updatePassword,reason)=>{const password=prompt(reason===pdfjs.PasswordResponses.INCORRECT_PASSWORD?'Incorrect password. Try again (Cancel to stop):':'This PDF is password-protected. Enter its password (Cancel to stop):');if(password===null){cancelPassword(Error('PDF loading canceled. Your previous study text has been kept.'));return;}updatePassword(password);};
+  task.onPassword=async(updatePassword,reason)=>{try{const password=await askPdfPassword(reason===pdfjs.PasswordResponses.INCORRECT_PASSWORD);if(password===null){cancelPassword(Error('PDF loading canceled. Your previous study text has been kept.'));return;}updatePassword(password);}catch{cancelPassword(Error('Could not unlock this PDF. Your previous study text has been kept.'));}};
   const pdf=await Promise.race([task.promise,canceled]);if(pdf.numPages>200)throw Error('This PDF has more than 200 pages. Split it into smaller documents first.');
   const pages=[];let emptyPages=0,totalLength=0;
   for(let i=1;i<=pdf.numPages;i++){
@@ -286,7 +290,7 @@ async function loadPdf(file){
   $('source-text').value=pages.join('\n\n');countWords();$('source-details').open=true;if($('quiz-name').value==='My practice quiz')$('quiz-name').value=file.name.replace(/\.pdf$/i,'').slice(0,100);
   status('file-status',`${file.name} · ${pdf.numPages} page${pdf.numPages===1?'':'s'} loaded.`+(emptyPages?` ${emptyPages} page(s) contained little or no text; their image content is not included. Use OCR to include it.`:''));
  }catch(error){const message=error.name==='PasswordException'?'Unable to unlock this PDF. Please check its password.':error.name==='InvalidPDFException'?'This file could not be read as a PDF. Choose a valid PDF.':/fetch|import|network|worker/i.test(error.message)?'The PDF reader could not load. Check your internet connection and try again, or paste your notes below.':error.message;status('file-status',message||'Could not read this PDF. Try a different file or paste its text.',true);$('source-details').open=true;}
- finally{try{if(task)await task.destroy();}catch{}setBusy(false);$('pdf-file').value='';}
+ finally{finishPdfPassword(null);try{if(task)await task.destroy();}catch{}setBusy(false);$('pdf-file').value='';}
 }
 function checkAnswers(event){event.preventDefault();if(submitted||busy)return;const missing=currentQuiz.filter((q,i)=>!isResponseComplete(getResponse(i))).length;if(missing&&!confirm(`${missing} question(s) are blank or incomplete. Submit for grading anyway?`))return;
  let score=0,totalPoints=0;missedQuestions=[];currentQuiz.forEach((q,i)=>{const response=getResponse(i),g=grade(q,response),correct=g.points===g.maxPoints;score+=g.points;totalPoints+=g.maxPoints;if(!correct)missedQuestions.push(q);const feedback=$('feedback-'+i);feedback.replaceChildren();feedback.classList.toggle('wrong',!correct);feedback.append(el('strong',correct?'Correct':g.points>0?'Partly correct':'Review this one'),el('p','Answer: '+answerText(q)));if(q.type==='enumeration')feedback.append(el('p',`${g.matched} of ${g.total} items matched · ${g.points} / ${g.maxPoints} points`));if(q.explanation)feedback.append(el('p',q.explanation));feedback.append(el('p',sourceNote(q),'source'));feedback.hidden=false;});
@@ -304,6 +308,9 @@ $('copy-review').addEventListener('click',copyMissedReview);
 $('request-form').addEventListener('submit',event=>{event.preventDefault();const note=$('request-note').value;if(note.length>2000){status('request-error','Keep the request note within 2,000 characters.',true);return;}finishRequestNote(note.trim());});
 $('cancel-request').addEventListener('click',()=>finishRequestNote(null));
 $('request-dialog').addEventListener('cancel',event=>{event.preventDefault();finishRequestNote(null);});
+$('pdf-password-form').addEventListener('submit',event=>{event.preventDefault();finishPdfPassword($('pdf-password').value);});
+$('cancel-pdf-password').addEventListener('click',()=>finishPdfPassword(null));
+$('pdf-password-dialog').addEventListener('cancel',event=>{event.preventDefault();finishPdfPassword(null);});
 $('refresh-models').addEventListener('click',loadOpenRouterModels);
 $('openrouter-model').addEventListener('change',updateModelCost);
 for(const id of ['tab-quiz','tab-review']){
@@ -317,6 +324,12 @@ $('retry').addEventListener('click',()=>{if(busy)return;if(!submitted&&currentQu
 $('retake-missed').addEventListener('click',()=>generateQuiz(null,true));
 $('print').addEventListener('click',()=>{document.body.classList.toggle('with-key',$('include-key').checked);window.print();});
 $('download').addEventListener('click',()=>{let text=quizTitle+'\n'+'='.repeat(40)+'\n\n';currentQuiz.forEach((q,i)=>{if(i===0||q.type!==currentQuiz[i-1].type)text+=TYPE_NAMES[q.type].toUpperCase()+'\n'+'-'.repeat(30)+'\n\n';text+=`${i+1}. [${TYPE_NAMES[q.type]}] ${q.prompt}\n`;if(q.options)q.options.forEach((o,j)=>text+=`   ${String.fromCharCode(65+j)}. ${o}\n`);else if(q.type==='enumeration')q.answer.forEach((answer,j)=>text+=`   Answer ${j+1}: ______________________________\n`);else text+='   Answer: ______________________________\n';text+='\n';});text+='\nANSWER KEY\n'+'='.repeat(40)+'\n\n';currentQuiz.forEach((q,i)=>{text+=`${i+1}. ${answerText(q)}\n   ${q.explanation||''}\n   ${sourceNote(q)}\n\n`;});const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),a=el('a');a.href=url;a.download='practice-quiz-with-key.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+if(window.quizDesktop){
+ $('desktop-settings').hidden=false;$('desktop-settings').addEventListener('click',()=>window.quizDesktop.openSettings());
+ $('reader-info').textContent='PDF text is extracted on this device using the bundled PDF reader. Generating a quiz sends the extracted notes to your selected AI provider and requires internet.';
+ $('startup-notice').textContent='Choose your provider, key, and model in AI settings. Your saved settings load automatically next time. AI creates questions and explanations from your notes; review its answers against your source. Provider quota and API charges apply.';
+ window.addEventListener('beforeunload',event=>{if($('source-text').value.trim()||currentQuiz.length){event.preventDefault();event.returnValue=false;}});
+}
 loadProviderSettings();
 </script>
 </body>

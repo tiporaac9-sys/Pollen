@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AI settings - Topic to Test</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<main>
+  <div class="brand"><span aria-hidden="true">Q</span>Topic to Test</div>
+  <h1>Ready when you are.</h1>
+  <p class="intro">Connect your AI provider once. Your key and model will be ready next time you open the app.</p>
+  <form id="settings-form">
+    <label for="provider">AI provider</label>
+    <select id="provider" required></select>
+    <p id="provider-note" class="hint"></p>
+    <div class="label-row"><label for="api-key">API key</label><button type="button" class="text-button" id="get-key">Get a key</button></div>
+    <input id="api-key" type="password" autocomplete="off" spellcheck="false" maxlength="4096" placeholder="Paste your provider's API key">
+    <p id="key-hint" class="hint">Your key stays on this PC and goes only to your selected provider.</p>
+    <label for="model">Model ID</label>
+    <input id="model" type="text" autocomplete="off" spellcheck="false" maxlength="200" required aria-describedby="model-hint">
+    <p id="model-hint" class="hint"></p>
+    <label class="remember"><input type="checkbox" id="remember" checked><span>Remember on this PC<span class="hint block">Protected by Windows encryption.</span></span></label>
+    <p id="session-note" class="notice">Saving starts a new quiz session. Print, download, or copy your current work first.</p>
+    <p id="status" role="status" aria-live="polite"></p>
+    <button class="primary" id="save" type="submit">Save &amp; open quiz</button>
+    <div class="actions"><button type="button" id="close">Back to quiz</button><button type="button" class="text-button" id="forget" disabled>Forget this provider</button></div>
+  </form>
+  <p class="footnote">AI generation needs internet and uses your provider's quota. The sample quiz works without a key.</p>
+</main>
+<script src="settings.js"></script>
+</body>
+</html>

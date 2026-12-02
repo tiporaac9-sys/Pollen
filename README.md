@@ -1,5 +1,42 @@
 # Topic to Test — local AI quiz app
 
+## Windows desktop app
+
+Download the installer or portable EXE from the [Windows releases](https://github.com/tiporaac9-sys/pdf-to-quiz/releases). Each user supplies their own provider API key. Git contains the rebuildable source; the large Windows downloads are attached to releases.
+
+Open **release/Topic-to-Test-1.0.0-Setup.exe** to install the app with a desktop and Start menu shortcut. Alternatively, open **release/Topic-to-Test-1.0.0-Portable.exe** without installing. These builds are for Windows x64 and bundle their own runtime and PDF reader: no Node.js installation, CMD window, or Tailscale is needed.
+
+On first launch, choose your provider in **AI settings**, paste your API key, and select a model. Leave **Remember on this PC** checked to encrypt the key and model with Windows protection. Later launches open the quiz directly with those settings. **AI settings** is available in the app header and under **File** (Ctrl+,). Settings are separate from the older CMD launcher's saved keys, so enter your key once in the desktop app. Each person using a shared installer supplies their own provider key.
+
+Use **Back to quiz** to try the sample without a key. PDF text extraction works offline; AI generation and OpenRouter's live model list need internet. All existing question types, custom counts, request notes, grading, review, printing, downloads, and full missed-topic retakes are included. The desktop app uses an automatically selected local port, so the browser server can stay on 8795 independently.
+
+Desktop credentials are encrypted in `%APPDATA%\Topic to Test\credentials.bin`, outside the project and installer. Keys never appear in public session metadata. If Windows encryption fails, the app offers session-only use and never writes a plaintext fallback. **Forget this provider** removes its saved key/model without revoking the provider key or stopping an active quiz. Changing provider/model settings starts a new session; print, download, or copy current work first. Closing with notes or a quiz asks before discarding it. Notes and quizzes remain in memory and are not automatically saved or synced.
+
+The installers are unsigned. Windows may show an unknown-publisher or SmartScreen notice. Share the installer or portable EXE through GitHub Releases; GitHub Pages cannot run this backend. The installer creates shortcuts when run. Phone access remains available through the original optional Tailscale launcher, separately from the desktop app.
+
+### Build from source
+
+Install Node.js 22 or newer, then run:
+
+```text
+npm ci
+npm start
+```
+
+If your npm configuration disables package install scripts, run `node node_modules/electron/install.js` once before `npm start`.
+
+```text
+npm test                 # Existing quiz regressions and desktop storage/server tests
+npm run test:ui          # Real Electron UI, offline PDF, and saved-settings restart tests
+npm run build:win        # Windows x64 installer and portable EXE in release/
+```
+
+Build on Windows. Packaging may download Electron and official NSIS tools. Release outputs and node_modules are ignored by Git; commit package.json, package-lock.json, and the desktop sources, and attach built EXEs to a GitHub Release. No code-signing certificate is configured.
+
+The local `release/` folder only needs the installer and portable EXE. Unpacked builds, screenshots, builder logs, and updater metadata can be removed. `node_modules/` is also rebuildable with `npm ci`; deleting it does not affect the built EXEs or the phone launcher. Keep `Start Quiz.cmd`, `Start Quiz.ps1`, `server.cjs`, `phone.cjs`, and `pdf-quiz.html` alongside the phone launchers because private phone access uses those shared files.
+
+## Original browser / CMD version
+
 1. Double-click **Start Quiz.cmd** in this folder.
 2. Press **1 for NVIDIA NIM**, **2 for OpenAI**, **3 for OpenCode Console / Zen**, or **4 for OpenRouter**. Paste the selected provider's API key at the hidden **API KEY** prompt and press Enter. For OpenCode and OpenRouter, first-time setup also asks for a **MODEL ID**. This is a model name, not your key. For OpenCode, use a model from your paid Console model list (for example `minimax-m2.7`). For OpenRouter, enter the exact model ID from its model page, or enter `openrouter/free` for the automatic free router. Both inputs are hidden for privacy. Invalid model IDs are rejected without displaying them; the launcher asks again. On later launches, the saved key and model load automatically: just choose your provider. A missing or invalid model prompts for a replacement. To change the saved model, use option **5** to forget saved settings and set up again; OpenRouter also has a webpage model picker for the current session. Press **Enter** or type **Y** at **Remember this key on this PC (Windows-encrypted)?** to save new credentials, or **N** to use them for this session only. The key is never sent to the browser, and is only sent to the provider you selected.
 3. Open **http://127.0.0.1:8795** in your browser. Keep the command window open.

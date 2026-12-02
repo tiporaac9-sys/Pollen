@@ -281,7 +281,7 @@ function readJSON(req) {
   });
 }
 
-function createQuizServer({ apiKey = '', provider = 'openai', model = PROVIDERS[provider]?.model, fetchImpl = fetch, phone = null } = {}) {
+function createQuizServer({ apiKey = '', provider = 'openai', model = PROVIDERS[provider]?.model, fetchImpl = fetch, phone = null, pdfDirectory = null } = {}) {
   model = validateModel(model, provider, apiKey);
   phone = validatePhoneAccess(phone);
   let modelCatalog = [];
@@ -289,7 +289,8 @@ function createQuizServer({ apiKey = '', provider = 'openai', model = PROVIDERS[
   const server = http.createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer'); res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
-    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cdnjs.cloudflare.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+    const pdfCdn = pdfDirectory ? '' : ' https://cdnjs.cloudflare.com';
+    res.setHeader('Content-Security-Policy', `default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${pdfCdn}; style-src 'self' 'unsafe-inline'; connect-src 'self'${pdfCdn}; worker-src 'self' blob:${pdfCdn}; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`);
     const json = (status, body) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(body)); };
     try {
       const port = server.address()?.port;
@@ -302,6 +303,13 @@ function createQuizServer({ apiKey = '', provider = 'openai', model = PROVIDERS[
       if (req.method === 'GET' && ['/','/pdf-quiz.html'].includes(pathname)) {
         const html = await fs.readFile(path.join(__dirname, 'pdf-quiz.html'));
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(html);
+      }
+      if (req.method === 'GET' && pdfDirectory && /^\/pdfjs\/(?:build\/pdf(?:\.worker)?\.mjs|cmaps\/[\w-]+\.bcmap|standard_fonts\/[\w.-]+\.(?:pfb|ttf)|wasm\/[\w.-]+\.(?:wasm|mjs|js))$/.test(pathname)) {
+        try {
+          const asset = await fs.readFile(path.join(pdfDirectory, pathname.slice('/pdfjs/'.length)));
+          const mime = pathname.endsWith('.mjs') ? 'text/javascript' : pathname.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream';
+          res.writeHead(200, { 'Content-Type': mime }); return res.end(asset);
+        } catch { return json(404, { error: 'PDF reader asset not found.' }); }
       }
       if (req.method === 'GET' && pathname === '/api/session') return json(200, { token, ready: Boolean(apiKey), model, provider, providerName: PROVIDERS[provider].name, build: APP_BUILD, freshRetakes: true, fullRetakes: true, requestNotes: true, modelSelection: provider === 'openrouter', phoneAccess: Boolean(phone), phoneOrigin: phone?.origin ?? null });
       if (req.method === 'GET' && pathname === '/api/models' && provider === 'openrouter') {
@@ -330,7 +338,7 @@ function createQuizServer({ apiKey = '', provider = 'openai', model = PROVIDERS[
       const provided = Buffer.from(String(req.headers['x-quiz-token'] ?? ''));
       if (req.headers.origin !== origin || provided.length !== token.length || !timingSafeEqual(provided, Buffer.from(token))) return json(403, { error: 'Reload the local quiz page before generating.' });
       if (!String(req.headers['content-type']).startsWith('application/json')) return json(415, { error: 'Use JSON for quiz requests.' });
-      if (!apiKey) return json(503, { error: 'No API key is configured. Close this server and run Start Quiz.cmd.' });
+      if (!apiKey) return json(503, { error: pdfDirectory ? 'Open AI settings to add your provider key.' : 'No API key is configured. Close this server and run Start Quiz.cmd.' });
       if (active) return json(409, { error: 'A quiz is already being generated. Wait or cancel it first.' });
       const body = await readJSON(req), input = validateRequest(body);
       if (body.model !== undefined && provider !== 'openrouter') throw new AppError('Model selection in this app is available for OpenRouter. Restart the server with OpenRouter selected.', 400);
@@ -378,4 +386,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = { createQuizServer, generateAI, validateModel, validateRequest, validateQuestions, responseSchema, sourcePages, DEFAULT_MODEL, NVIDIA_MODEL, AppError };
+module.exports = { createQuizServer, generateAI, validateModel, validateRequest, validateQuestions, responseSchema, sourcePages, DEFAULT_MODEL, NVIDIA_MODEL, PROVIDERS, AppError };
