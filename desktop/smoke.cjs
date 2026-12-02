@@ -52,7 +52,7 @@ app.whenReady().then(async () => {
   const info = await main.webContents.executeJavaScript("fetch('/api/session').then(response=>response.json())");
   assert.equal(info.provider, 'nvidia'); assert.equal(info.ready, true);
   assert.ok(!JSON.stringify(info).includes('test-desktop-not-a-real-key'));
-  assert.equal(await main.webContents.executeJavaScript("document.getElementById('startup-notice').textContent.includes('Start Quiz.cmd')"), false);
+  assert.equal(await main.webContents.executeJavaScript("document.getElementById('startup-notice').textContent.includes('Start Phone Quiz.cmd')"), false);
   await main.webContents.executeJavaScript(`loadPdf(new File([new Uint8Array(${JSON.stringify(fixturePdf())})], 'desktop-test.pdf', {type:'application/pdf'}))`);
   const extraction = await main.webContents.executeJavaScript("({text:document.getElementById('source-text').value,status:document.getElementById('file-status').textContent})");
   assert.ok(extraction.text.includes('Photosynthesis converts sunlight'), JSON.stringify(extraction));

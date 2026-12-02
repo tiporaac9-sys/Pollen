@@ -649,7 +649,7 @@ async function main() {
   vm.runInContext('setCounts(1)', ui);
   ui.location.protocol = 'file:';
   await nodes.get('generate').listeners.submit?.({ preventDefault() {} });
-  await vm.runInContext('generateQuiz()', ui); assert.ok(nodes.get('generation-status').textContent.includes('Start Quiz.cmd'));
+  await vm.runInContext('generateQuiz()', ui); assert.ok(nodes.get('generation-status').textContent.includes('Start Phone Quiz.cmd'));
   const encoder = new TextEncoder();
   const streamResponse = new Response(new ReadableStream({ start(controller) {
     const bytes = encoder.encode(JSON.stringify({ event: 'progress', message: 'Writing…' }) + '\n' + JSON.stringify({ event: 'complete', quiz: [], model: DEFAULT_MODEL }) + '\n');
@@ -894,12 +894,13 @@ async function main() {
     stop.abort(); await abortedRequest;
   } finally { busyServer.closeAllConnections(); await new Promise(resolve => busyServer.close(resolve)); }
   if (process.platform === 'win32') {
-    const launcher = fs.readFileSync(__dirname + '/Start Quiz.cmd', 'utf8');
-    assert.ok(launcher.includes('powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Start Quiz.ps1"'));
-    assert.ok(launcher.includes('choice /C 12345'));
-    assert.ok(launcher.includes('set "QUIZ_PROVIDER=openrouter"'));
+    const launcher = fs.readFileSync(__dirname + '/Start Phone Quiz.cmd', 'utf8');
+    assert.ok(launcher.includes('powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Phone Access.ps1"'));
+    assert.equal(fs.existsSync(__dirname + '/Start Quiz.cmd'), false, 'The obsolete desktop CMD is removed');
     const command = fs.readFileSync(__dirname + '/Start Quiz.ps1', 'utf8');
     const phoneCommand = fs.readFileSync(__dirname + '/Phone Access.ps1', 'utf8');
+    assert.ok(phoneCommand.includes("Join-Path $PSScriptRoot 'Start Quiz.ps1'"), 'Phone access calls the provider helper directly');
+    assert.ok(command.includes("Read-Host 'Choose [1-5]'"));
     const encodedPhone = Buffer.from(phoneCommand).toString('base64');
     require('node:child_process').execFileSync('powershell.exe', ['-NoProfile', '-Command', `[void][scriptblock]::Create([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${encodedPhone}')))`], { windowsHide: true, stdio: 'pipe' });
     // Let fixture failures report their cause instead of the launcher's generic UI error.
@@ -956,13 +957,15 @@ function global:node {
         windowsHide: true, encoding: 'utf8', timeout: 10000,
       });
       assert.equal(result.status, 0, 'Launcher behavior: ' + result.stdout + result.stderr);
-      if (!options.forget) assert.match(result.stdout, /TEST_SERVER_START/);
+      if (!options.forget && !options.menuForget) assert.match(result.stdout, /TEST_SERVER_START/);
       assert.ok(!result.stdout.includes(fakeKey) && !result.stdout.includes(secretModels[0]), 'Private input must not be echoed');
       assert.equal(result.stderr, '');
       return result.stdout;
     }
     try {
-      const routerSetup = runSetup('openrouter', [privateStep('API KEY:', keyFor('openrouter')), privateStep('MODEL ID:', secretModels[3]), privateStep('MODEL ID:', 'test/quiz:free'), rememberStep('n')], { model: 'test/quiz:free' });
+      runSetup('nvidia', [{ prompt: 'Choose', value: 'invalid', secure: false }, { prompt: 'Choose', value: '1', secure: false }, privateStep('API KEY:', keyFor('nvidia')), rememberStep('n')], { env: { QUIZ_PROVIDER: '' } });
+      assert.match(runSetup('nvidia', [{ prompt: 'Choose', value: '5', secure: false }], { forget: false, env: { QUIZ_PROVIDER: '' }, menuForget: true }), /Forgot saved API keys/);
+      const routerSetup = runSetup('openrouter', [{ prompt: 'Choose', value: '4', secure: false }, privateStep('API KEY:', keyFor('openrouter')), privateStep('MODEL ID:', secretModels[3]), privateStep('MODEL ID:', 'test/quiz:free'), rememberStep('n')], { model: 'test/quiz:free', env: { QUIZ_PROVIDER: '' } });
       assert.match(routerSetup, /model ID, not an API key/, 'OpenRouter uses the same private model validation and retry as OpenCode');
       runSetup('openrouter', [], { model: 'test/paid', env: { OPENROUTER_API_KEY: keyFor('openrouter'), OPENROUTER_MODEL: 'test/paid' } });
       runSetup('openrouter', [privateStep('MODEL ID:', 'test/quiz:free')], { model: 'test/quiz:free', env: { OPENROUTER_API_KEY: keyFor('openrouter'), OPENROUTER_MODEL: secretModels[3] } });

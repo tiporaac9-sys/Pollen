@@ -27,7 +27,7 @@ try {
     Write-Host 'Phone mode: private access for the Tailscale account that owns this PC.'
     Write-Host 'Keep Tailscale connected on your phone and PC. Keep the PC awake and this quiz window open.'
     Write-Host 'Select your API provider next. The phone URL is printed when sharing is ready.'
-    & (Join-Path $PSScriptRoot 'Start Quiz.cmd')
+    & (Join-Path $PSScriptRoot 'Start Quiz.ps1')
     exit $LASTEXITCODE
 } catch {
     Write-Host ('Could not start phone access: ' + $_.Exception.Message)

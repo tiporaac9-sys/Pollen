@@ -220,7 +220,7 @@ async function requestAIQuestions(text, batch, previous, { apiKey, provider = 'o
     }
     if (!response.ok) {
       let details; try { details = await response.json(); } catch {}
-      if (response.status === 401) throw new AppError(`${config.name} rejected the API key. Close the server and launch Start Quiz.cmd again. If you remembered a key, choose 5 to forget it, then select the correct provider and enter a valid key.`, 401);
+      if (response.status === 401) throw new AppError(`${config.name} rejected the API key. Close the server and launch Start Phone Quiz.cmd again. If you remembered a key, choose 5 to forget it, then select the correct provider and enter a valid key.`, 401);
       if (response.status === 402 || details?.error?.code === 'insufficient_quota') throw new AppError(`${config.name} reports no available quota. Check that provider's account access, credits, and usage limits. ChatGPT subscription billing is separate.`, 402);
       if (response.status === 429) throw new AppError(`${config.name} reported a rate or usage limit. Wait before trying again and check your account limits.`, 429);
       if ([403, 404].includes(response.status) && provider === 'openrouter') throw new AppError('OpenRouter cannot access the selected model. Choose another model, refresh the model list, and check your key permissions and OpenRouter privacy settings. No paid fallback was selected by this app.', 403);
@@ -338,7 +338,7 @@ function createQuizServer({ apiKey = '', provider = 'openai', model = PROVIDERS[
       const provided = Buffer.from(String(req.headers['x-quiz-token'] ?? ''));
       if (req.headers.origin !== origin || provided.length !== token.length || !timingSafeEqual(provided, Buffer.from(token))) return json(403, { error: 'Reload the local quiz page before generating.' });
       if (!String(req.headers['content-type']).startsWith('application/json')) return json(415, { error: 'Use JSON for quiz requests.' });
-      if (!apiKey) return json(503, { error: pdfDirectory ? 'Open AI settings to add your provider key.' : 'No API key is configured. Close this server and run Start Quiz.cmd.' });
+      if (!apiKey) return json(503, { error: pdfDirectory ? 'Open AI settings to add your provider key.' : 'No API key is configured. Close this server and run Start Phone Quiz.cmd.' });
       if (active) return json(409, { error: 'A quiz is already being generated. Wait or cancel it first.' });
       const body = await readJSON(req), input = validateRequest(body);
       if (body.model !== undefined && provider !== 'openrouter') throw new AppError('Model selection in this app is available for OpenRouter. Restart the server with OpenRouter selected.', 400);
@@ -366,8 +366,8 @@ if (require.main === module) {
   const config = Object.hasOwn(PROVIDERS, provider) ? PROVIDERS[provider] : null;
   const apiKey = config ? (process.env[config.keyEnv] ?? '').trim() : '';
   if (!config) { console.error('Unknown QUIZ_PROVIDER. Use nvidia, openai, opencode, or openrouter.'); process.exitCode = 1; }
-  else if (!apiKey) { console.error(`No ${config.name} API key found. Double-click Start Quiz.cmd to select your provider and enter its key privately.`); process.exitCode = 1; }
-  else if (provider === 'opencode' && !process.env.OPENCODE_MODEL?.trim()) { console.error('Run Start Quiz.cmd and choose 3 to enter an OpenCode model ID from your Console account.'); process.exitCode = 1; }
+  else if (!apiKey) { console.error(`No ${config.name} API key found. Double-click Start Phone Quiz.cmd to select your provider and enter its key privately.`); process.exitCode = 1; }
+  else if (provider === 'opencode' && !process.env.OPENCODE_MODEL?.trim()) { console.error('Run Start Phone Quiz.cmd and choose 3 to enter an OpenCode model ID from your Console account.'); process.exitCode = 1; }
   else try {
     const phone = process.env.QUIZ_PHONE_ORIGIN || process.env.QUIZ_PHONE_USER ? validatePhoneAccess({ origin: process.env.QUIZ_PHONE_ORIGIN, user: process.env.QUIZ_PHONE_USER }) : null;
     if (phone && !process.env.QUIZ_TAILSCALE_CLI) throw new AppError('Run Start Phone Quiz.cmd to configure private phone sharing.', 400);

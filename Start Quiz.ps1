@@ -8,6 +8,26 @@ $quizProviders = @{
     openrouter = @('OPENROUTER_API_KEY', 'OpenRouter', 'OPENROUTER_MODEL')
 }
 $quizSettingsDir = Join-Path $env:LOCALAPPDATA 'TopicToTest'
+if ($PSScriptRoot) { $env:QUIZ_APP_DIR = $PSScriptRoot }
+
+# The phone launcher calls this helper directly; no separate desktop CMD is needed.
+if (-not $ForgetSavedKeys -and (-not $env:QUIZ_PROVIDER -or -not $quizProviders.ContainsKey($env:QUIZ_PROVIDER))) {
+    Write-Host 'Topic to Test - phone quiz server'
+    Write-Host ''
+    Write-Host '1. NVIDIA NIM'
+    Write-Host '2. OpenAI'
+    Write-Host '3. OpenCode'
+    Write-Host '4. OpenRouter'
+    Write-Host '5. Forget saved keys'
+    while ($true) {
+        $quizChoice = (Read-Host 'Choose [1-5]').Trim()
+        if ($quizChoice -eq '5') { $ForgetSavedKeys = $true; break }
+        $quizChoices = @{ '1' = 'nvidia'; '2' = 'openai'; '3' = 'opencode'; '4' = 'openrouter' }
+        if ($quizChoices.ContainsKey($quizChoice)) { $env:QUIZ_PROVIDER = $quizChoices[$quizChoice]; break }
+        Write-Host 'Enter a number from 1 to 5.'
+    }
+    Write-Host ''
+}
 
 if ($ForgetSavedKeys) {
     try {
@@ -24,8 +44,8 @@ if ($ForgetSavedKeys) {
     }
 }
 
-if (-not $quizProviders.ContainsKey($env:QUIZ_PROVIDER)) {
-    Write-Host 'Run Start Quiz.cmd to select an API provider.'
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+    Write-Host 'Node.js is required for phone access. Install the current LTS version from https://nodejs.org/'
     exit 1
 }
 $quizKeyEnv = $quizProviders[$env:QUIZ_PROVIDER][0]
